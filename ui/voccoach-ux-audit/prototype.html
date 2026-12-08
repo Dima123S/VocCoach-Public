@@ -1,0 +1,1599 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2d6a4f">
+<title>Vocabulary Coach — прототип</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f6f8f5;
+  --card: #fff;
+  --ink: #15211a;
+  --muted: #56635a;
+  --line: #e1e8e2;
+  --track: #e6ece7;
+  --brand: #2d6a4f;
+  --brand-d: #1c4a35;
+  --brand-m: #52b788;
+  --brand-l: #d8f3dc;
+  --ok: #2b9a5a;
+  --ok-d: #1f7743;
+  --ok-bg: #e2f6e9;
+  --bad: #d64541;
+  --bad-d: #a32f2c;
+  --bad-bg: #fdebea;
+  --fire: #ff8a00;
+  --xp: #f2b705;
+  --xp-d: #c99500;
+  --blue: #2f80ed;
+  --lock: #cdd5cf;
+  --r: 18px;
+  --shadow: 0 1px 0 rgb(0 0 0 / 3%), 0 8px 24px rgb(20 40 28 / 6%);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Nunito, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  overflow-x: clip;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 10px; }
+h1, h2, h3 { margin: 0; line-height: 1.2; }
+h1 { font-size: clamp(24px, 4vw, 30px); font-weight: 900; }
+h2 { font-size: 20px; font-weight: 900; }
+h3 { font-size: 17px; font-weight: 800; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+mark { background: var(--brand-l); color: var(--brand-d); border-radius: 6px; padding: 0 4px; font-weight: 800; }
+.ic { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ic.fill { fill: currentColor; stroke: none; }
+[hidden] { display: none !important; }
+
+.btn {
+  --c: var(--brand); --cd: var(--brand-d);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; border-radius: 16px; padding: 14px 22px; min-height: 52px;
+  background: var(--c); color: #fff; font-weight: 900; font-size: 17px; letter-spacing: .2px;
+  box-shadow: 0 4px 0 var(--cd); transition: transform .06s, box-shadow .06s, filter .15s;
+  text-decoration: none; white-space: nowrap;
+}
+.btn:hover { filter: brightness(1.06); }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cd); }
+.btn:disabled { --c: #e3e8e4; --cd: #cfd6d1; color: #8f9a92; cursor: default; filter: none; transform: none; box-shadow: 0 4px 0 var(--cd); }
+.btn.ok { --c: var(--ok); --cd: var(--ok-d); }
+.btn.bad { --c: var(--bad); --cd: var(--bad-d); }
+.btn.xp { --c: var(--xp); --cd: var(--xp-d); color: #3d2f00; }
+.btn.ghost { background: #fff; color: var(--brand); border: 2px solid var(--line); box-shadow: 0 4px 0 var(--line); }
+.btn.sm { min-height: 42px; padding: 8px 14px; font-size: 15px; border-radius: 13px; }
+.btn.wide { width: 100%; }
+.link { background: none; border: 0; color: var(--brand); font-weight: 800; padding: 6px 4px; }
+.icon-btn { background: none; border: 0; padding: 8px; border-radius: 12px; color: var(--muted); display: inline-flex; }
+.icon-btn:hover { background: #eef2ef; }
+
+.card { background: var(--card); border: 2px solid var(--line); border-radius: var(--r); padding: 18px; }
+.eyebrow { font-size: 13px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; color: var(--brand); }
+.tag { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-size: 12px; font-weight: 900; padding: 3px 9px; border-radius: 99px; background: #eef2ef; color: var(--muted); vertical-align: middle; }
+.tag.bad { background: var(--bad-bg); color: var(--bad-d); }
+.tag.ok { background: var(--ok-bg); color: var(--ok-d); }
+.tag.brand { background: var(--brand-l); color: var(--brand-d); }
+
+.shell { display: grid; grid-template-columns: 1fr; min-height: 100dvh; }
+.col { min-width: 0; }
+.sidebar, .rail { display: none; }
+main { width: 100%; max-width: 660px; margin: 0 auto; padding: 16px 16px calc(110px + var(--safe-b)); display: flex; flex-direction: column; gap: 16px; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 20; background: rgb(246 248 245 / 92%); backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px; border-bottom: 2px solid var(--line);
+}
+.pill { display: inline-flex; align-items: center; gap: 6px; font-weight: 900; font-size: 16px; padding: 6px 10px; border-radius: 12px; background: none; border: 0; text-decoration: none; color: inherit; }
+.pill:hover { background: #eaefeb; }
+.pill .ic { width: 24px; height: 24px; }
+.pill.fire { color: var(--fire); }
+.pill.fire.off { color: #a7b1aa; }
+.pill.xp { color: var(--xp-d); }
+.flag { width: 30px; height: 21px; border-radius: 5px; overflow: hidden; display: inline-block; box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--line); }
+.flag svg { width: 100%; height: 100%; display: block; }
+.stats { display: flex; gap: 2px; }
+
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: #fff; border-top: 2px solid var(--line);
+  display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 6px calc(6px + var(--safe-b));
+}
+.tab { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; background: none; border: 0; border-radius: 14px; color: #7d897f; font-size: 12px; font-weight: 800; }
+.tab .ic { width: 26px; height: 26px; }
+.tab.on { color: var(--brand); background: var(--brand-l); }
+.tab.accent .ic-wrap { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; background: var(--brand); color: #fff; box-shadow: 0 3px 0 var(--brand-d); margin-top: -18px; }
+.tab.accent.on { background: none; }
+
+@media (min-width: 768px) {
+  .shell { grid-template-columns: 92px minmax(0, 1fr); }
+  .sidebar {
+    display: flex; flex-direction: column; gap: 6px; position: sticky; top: 0; height: 100dvh;
+    padding: 22px 12px; border-right: 2px solid var(--line); background: #fff;
+  }
+  .side-logo { display: flex; align-items: center; gap: 10px; padding: 4px 10px 18px; font-weight: 900; font-size: 20px; color: var(--brand); text-decoration: none; }
+  .side-logo .lbl span { color: var(--ink); }
+  .side-item { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 14px; border: 2px solid transparent; background: none; font-weight: 900; font-size: 15px; letter-spacing: .3px; color: #5f6b63; text-transform: uppercase; justify-content: center; }
+  .side-item .ic { width: 28px; height: 28px; }
+  .side-item:hover { background: #f0f4f1; }
+  .side-item.on { color: var(--brand); background: var(--brand-l); border-color: #b7e4c7; }
+  .side-item .lbl { display: none; }
+  .side-logo .lbl { display: none; }
+  .side-foot { margin-top: auto; }
+  .tabbar { display: none; }
+  main { padding: 28px 28px 60px; gap: 18px; }
+}
+@media (min-width: 1024px) {
+  .shell { grid-template-columns: 250px minmax(0, 1fr); }
+  .side-item { justify-content: flex-start; }
+  .side-item .lbl, .side-logo .lbl { display: inline; }
+}
+@media (min-width: 1200px) {
+  .shell { grid-template-columns: 250px minmax(0, 1fr) 360px; }
+  .topbar { display: none; }
+  .rail { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 0; height: 100dvh; overflow: auto; padding: 24px 28px 24px 4px; }
+}
+
+.today { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; align-items: center; }
+.today .btn { grid-column: 1 / -1; margin-top: 10px; }
+.today h2 { font-size: 19px; margin: 2px 0 2px; }
+@media (min-width: 560px) { .today { grid-template-columns: auto 1fr auto; } .today .btn { grid-column: auto; margin-top: 0; } }
+.ring { position: relative; display: grid; place-items: center; flex: none; }
+.ring svg { position: absolute; inset: 0; }
+.ring circle { transition: stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1); }
+.ring-tx { text-align: center; line-height: 1; position: relative; }
+.ring-tx b { font-size: 20px; font-weight: 900; display: block; }
+.ring-tx span { font-size: 12px; color: var(--muted); font-weight: 800; }
+
+.weak-banner { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #fff7e8; border: 2px solid #ffe2ad; border-radius: var(--r); padding: 14px 16px; color: #8a5300; }
+.weak-banner > span { flex: 1; }
+.weak-banner .muted { color: #9a6c26; }
+
+.unit { border-radius: 20px; padding: 18px 18px 16px; background: var(--brand); color: #fff; box-shadow: 0 4px 0 var(--brand-d); }
+.unit-head { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+.unit-k { font-size: 13px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; opacity: .85; }
+.unit h2 { font-size: 22px; margin: 2px 0 4px; }
+.unit p { opacity: .9; font-weight: 700; font-size: 15px; }
+.unit-btn { flex: none; border: 2px solid rgb(255 255 255 / 35%); background: rgb(255 255 255 / 12%); color: #fff; border-radius: 14px; padding: 10px 12px; display: inline-flex; gap: 6px; align-items: center; font-weight: 800; font-size: 14px; }
+.unit-prog { height: 10px; border-radius: 99px; background: rgb(0 0 0 / 18%); margin-top: 14px; overflow: hidden; }
+.unit-prog i { display: block; height: 100%; background: var(--xp); border-radius: 99px; }
+.unit.done-unit, .unit.locked { background: #fff; color: var(--ink); border: 2px solid var(--line); box-shadow: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.unit.done-unit .ic { color: var(--ok); }
+.unit.locked { color: var(--muted); }
+
+.path { list-style: none; margin: 4px 0 8px; padding: 18px 0 8px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.path li { transform: translateX(calc(var(--x) * 1px)); position: relative; }
+.path li.is-current { margin-top: 44px; }
+.node {
+  --c: var(--brand-m); --cd: #2f8a5e;
+  width: 74px; height: 70px; border-radius: 50%; border: 0; display: grid; place-items: center;
+  background: var(--c); color: #fff; box-shadow: 0 7px 0 var(--cd); transition: transform .08s, box-shadow .08s;
+}
+.node .ic { width: 32px; height: 32px; stroke-width: 2.6; }
+.node:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--cd); }
+.node.done { --c: var(--xp); --cd: var(--xp-d); }
+.node.locked { --c: #e4e9e5; --cd: #c9d1cb; color: #a5afa8; }
+.node.current { --c: var(--brand); --cd: var(--brand-d); }
+.node.current::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 6px solid var(--track); z-index: -1; }
+.node-pop {
+  position: absolute; bottom: calc(100% + 14px); left: 50%; transform: translateX(-50%); white-space: nowrap;
+  background: #fff; border: 2px solid var(--line); color: var(--brand); font-weight: 900; padding: 8px 14px; border-radius: 14px; font-size: 15px;
+  animation: bob 1.6s ease-in-out infinite;
+}
+.node-pop::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -8px; border: 8px solid transparent; border-top-color: #fff; }
+@keyframes bob { 50% { transform: translate(-50%, -5px); } }
+.node-label { position: absolute; top: 50%; transform: translateY(-50%); white-space: nowrap; font-weight: 800; font-size: 14px; color: var(--muted); }
+.path li[data-side="r"] .node-label { right: calc(100% + 14px); text-align: right; }
+.path li[data-side="l"] .node-label { left: calc(100% + 14px); }
+@media (max-width: 420px) { .node-label { display: none; } }
+.path .mascot-side { position: absolute; top: 34%; width: 110px; pointer-events: none; }
+
+.rail-stats { display: flex; justify-content: space-between; padding: 4px 4px 4px; }
+.rail .card h3 { margin-bottom: 10px; }
+.goal-row { display: flex; gap: 14px; align-items: center; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+.day { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; color: var(--muted); }
+.day i { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--track); color: #fff; }
+.day i .ic { width: 18px; height: 18px; }
+.day.on i { background: var(--fire); }
+.day.today { color: var(--ink); }
+.day.today i { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--fire); }
+.day.today:not(.on) i { background: #fff; border: 2px dashed var(--fire); color: var(--fire); }
+.day.freeze i { background: #7cc4ff; }
+.mini-list { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-direction: column; gap: 8px; }
+.mini-list li { display: flex; justify-content: space-between; gap: 8px; font-weight: 800; }
+.mini-list li span { color: var(--muted); font-weight: 600; text-align: right; }
+
+.page-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.seg-bar { display: flex; height: 14px; border-radius: 99px; overflow: hidden; background: var(--track); margin: 12px 0 10px; gap: 2px; }
+.seg-bar i { display: block; height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.legend b { color: var(--ink); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: 0; }
+.c0 { background: #c9d3cc; } .c1 { background: #ffb347; } .c2 { background: var(--brand-m); } .c3 { background: var(--brand); }
+.search { display: flex; align-items: center; gap: 10px; background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 0 14px; color: var(--muted); }
+.search input { flex: 1; border: 0; outline: 0; background: none; padding: 13px 0; font-weight: 700; color: var(--ink); min-width: 0; }
+.search:focus-within { border-color: var(--brand-m); }
+.chips-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px; }
+.chips-row::-webkit-scrollbar { display: none; }
+.fchip { flex: none; border: 2px solid var(--line); background: #fff; border-radius: 99px; padding: 8px 14px; font-weight: 800; font-size: 15px; color: var(--muted); }
+.fchip b { color: var(--ink); margin-left: 4px; }
+.fchip.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.fchip.on b { color: #fff; }
+@media (min-width: 768px) { .chips-row { margin: 0; padding: 2px 0; flex-wrap: wrap; } }
+.word-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.word-row { width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; box-shadow: 0 3px 0 var(--line); }
+.word-row:hover { border-color: #c9d6cc; }
+.wr-main { flex: 1; min-width: 0; }
+.wr-word { font-weight: 900; font-size: 18px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.wr-tr { color: var(--muted); font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wr-ctx { display: flex; gap: 4px; }
+.wr-ctx i { width: 9px; height: 9px; border-radius: 50%; background: var(--track); }
+.wr-ctx i.on { background: var(--brand-m); }
+.str { display: inline-flex; align-items: flex-end; gap: 3px; height: 20px; }
+.str i { width: 6px; border-radius: 3px; background: var(--track); }
+.str i:nth-child(1) { height: 7px; } .str i:nth-child(2) { height: 11px; } .str i:nth-child(3) { height: 15px; } .str i:nth-child(4) { height: 20px; }
+.str.s1 i:nth-child(-n+1), .str.s2 i:nth-child(-n+2) { background: #ffb347; }
+.str.s3 i:nth-child(-n+3) { background: var(--brand-m); }
+.str.s4 i { background: var(--brand); }
+.empty { text-align: center; padding: 30px 10px; color: var(--muted); font-weight: 700; }
+
+.sheet-wrap { position: fixed; inset: 0; z-index: 80; background: rgb(12 22 16 / 45%); display: flex; align-items: flex-end; justify-content: center; animation: fade .18s; }
+.sheet { background: #fff; width: 100%; max-width: 560px; max-height: 90dvh; overflow: auto; border-radius: 26px 26px 0 0; padding: 10px 20px calc(24px + var(--safe-b)); animation: up .25s cubic-bezier(.2,.8,.2,1); }
+.sheet::before { content: ""; display: block; width: 44px; height: 5px; border-radius: 9px; background: var(--line); margin: 0 auto 14px; }
+@media (min-width: 768px) { .sheet-wrap { align-items: center; } .sheet { border-radius: 26px; padding: 24px 26px 26px; } .sheet::before { display: none; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } }
+.sheet-h { display: flex; align-items: center; gap: 12px; }
+.sheet-h > div { flex: 1; }
+.sheet-h h2 { font-size: 26px; }
+.ipa { color: var(--muted); font-weight: 600; }
+.sheet-tr { font-size: 18px; font-weight: 700; margin: 12px 0 6px; }
+.sheet-sec { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+.sheet-actions { display: flex; gap: 10px; margin-top: 20px; }
+.sheet-actions .btn { flex: 1; }
+.speak { flex: none; width: 44px; height: 44px; border-radius: 14px; border: 0; display: grid; place-items: center; background: var(--blue); color: #fff; box-shadow: 0 3px 0 #1c5fc0; }
+.speak:active { transform: translateY(2px); box-shadow: 0 1px 0 #1c5fc0; }
+.speak.sm { width: 34px; height: 34px; border-radius: 11px; }
+.speak.sm .ic { width: 18px; height: 18px; }
+.speak.big { width: 64px; height: 64px; border-radius: 20px; }
+.speak.big .ic { width: 32px; height: 32px; }
+.ctx { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--line); }
+.ctx p:first-child { font-weight: 700; font-size: 17px; }
+.ctx .meta { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.ctx.ok { border-color: #b7e4c7; background: #f4fbf6; }
+.ctx > div { flex: 1; }
+.ctx-check { color: var(--ok); }
+.ctx-check.no { color: #c3ccc5; }
+
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); background: #e9eeea; border-radius: 16px; padding: 4px; gap: 4px; }
+.seg button { border: 0; background: none; border-radius: 12px; padding: 10px 6px; font-weight: 900; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; justify-content: center; font-size: 15px; }
+.seg button .ic { width: 20px; height: 20px; }
+.seg button.on { background: #fff; color: var(--ink); box-shadow: 0 2px 0 var(--line); }
+label.f { display: block; font-weight: 900; font-size: 15px; margin: 0 0 8px; }
+.field { width: 100%; border: 2px solid var(--line); border-radius: 14px; padding: 13px 14px; background: #f9fbf9; font-weight: 700; outline: 0; }
+.field:focus { border-color: var(--brand-m); background: #fff; }
+textarea.field { resize: vertical; line-height: 1.5; }
+.add-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.add-row .field { flex: 1 1 220px; }
+.hint { margin-top: 10px; font-size: 14px; color: var(--muted); font-weight: 600; }
+.ctx-pick { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 2px solid var(--line); border-radius: 14px; cursor: pointer; }
+.ctx-pick input { width: 22px; height: 22px; accent-color: var(--brand); margin-top: 2px; flex: none; }
+.ctx-pick:has(input:checked) { border-color: var(--brand-m); background: #f4fbf6; }
+.ctx-pick p:first-child { font-weight: 700; }
+.ctx-label { font-weight: 900; margin: 16px 0 8px; }
+details { margin-top: 14px; border-top: 2px solid var(--line); padding-top: 12px; }
+summary { font-weight: 800; color: var(--brand); cursor: pointer; }
+.lv-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+.lv-row button { border: 2px solid var(--line); background: #fff; border-radius: 10px; padding: 6px 12px; font-weight: 800; }
+.lv-row button.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.skeleton { height: 16px; border-radius: 8px; background: linear-gradient(90deg, #eef2ef 0, #f8faf8 50%, #eef2ef 100%); background-size: 200% 100%; animation: shimmer 1s infinite; margin: 10px 0; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.deck-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.deck { display: flex; flex-direction: column; gap: 6px; }
+.deck .emoji { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--brand-l); color: var(--brand); }
+.deck .btn { margin-top: 8px; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+
+.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (min-width: 600px) { .stat-grid { grid-template-columns: repeat(4, 1fr); } }
+.stat { display: flex; gap: 10px; align-items: center; background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; }
+.stat .ic { width: 30px; height: 30px; }
+.stat b { display: block; font-size: 22px; font-weight: 900; line-height: 1.1; }
+.stat span { font-size: 13px; color: var(--muted); font-weight: 700; }
+.chart { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 150px; position: relative; margin-top: 8px; }
+.chart .goal-line { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--xp); }
+.chart .goal-line span { position: absolute; right: 0; top: -20px; font-size: 12px; font-weight: 800; color: var(--xp-d); }
+.bar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
+.bar i { width: 100%; max-width: 38px; border-radius: 9px 9px 4px 4px; background: #cfe9d9; min-height: 4px; }
+.bar.today i { background: var(--brand); }
+.bar span { font-size: 12px; font-weight: 800; color: var(--muted); }
+.bar.today span { color: var(--ink); }
+.ladder { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 12px 0; }
+.ladder div { text-align: center; padding: 10px 0; border-radius: 12px; font-weight: 900; background: var(--track); color: #95a198; }
+.ladder .done { background: var(--brand-l); color: var(--brand-d); }
+.ladder .cur { background: var(--brand); color: #fff; box-shadow: 0 3px 0 var(--brand-d); }
+.pbar { height: 12px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.pbar i { display: block; height: 100%; background: var(--brand-m); border-radius: 99px; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.badge { border: 2px solid var(--line); border-radius: 16px; padding: 14px 12px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.badge .b-ic { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: #fff3cf; color: var(--xp-d); }
+.badge .b-ic .ic { width: 28px; height: 28px; }
+.badge.lock { opacity: .55; }
+.badge.lock .b-ic { background: var(--track); color: #95a198; }
+.badge b { font-size: 15px; }
+.badge span { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+.avatar { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-l); color: var(--brand-d); font-weight: 900; font-size: 30px; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--line); flex: none; }
+.avatar.sm { width: 40px; height: 40px; font-size: 17px; }
+.prof-h { display: flex; gap: 16px; align-items: center; }
+.row-list { display: flex; flex-direction: column; }
+.row-list > * { display: flex; align-items: center; gap: 12px; padding: 12px 0; border: 0; border-bottom: 2px solid var(--line); background: none; text-align: left; width: 100%; font-weight: 800; }
+.row-list > *:last-child { border-bottom: 0; }
+.row-list span.r { margin-left: auto; color: var(--muted); font-weight: 700; }
+.toggle { width: 52px; height: 30px; border-radius: 99px; background: var(--brand); position: relative; flex: none; border: 0; margin-left: auto; }
+.toggle::after { content: ""; position: absolute; top: 3px; left: 25px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: left .15s; }
+.toggle.off { background: #cdd5cf; }
+.toggle.off::after { left: 3px; }
+.prof-chips { display: flex; gap: 10px; flex-wrap: wrap; }
+.prof-chip { display: flex; align-items: center; gap: 8px; border: 2px solid var(--line); border-radius: 99px; padding: 4px 14px 4px 4px; background: #fff; font-weight: 800; }
+.prof-chip.on { border-color: var(--brand-m); background: #f4fbf6; }
+.prof-chip.add { padding: 8px 14px; color: var(--brand); border-style: dashed; }
+
+body.focus-mode .shell { display: none; }
+.focus { min-height: 100dvh; background: #fff; }
+
+.lesson { min-height: 100dvh; display: flex; flex-direction: column; }
+.lhead { width: 100%; max-width: 820px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: calc(14px + env(safe-area-inset-top)) 16px 8px; }
+.lbar { flex: 1; height: 16px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.lbar i { display: block; height: 100%; border-radius: 99px; background: var(--ok); position: relative; transition: width .5s cubic-bezier(.2,.8,.2,1); }
+.lbar i::after { content: ""; position: absolute; left: 8px; right: 8px; top: 4px; height: 4px; border-radius: 9px; background: rgb(255 255 255 / 35%); }
+.combo { display: flex; align-items: center; gap: 2px; font-weight: 900; color: #b5beb8; min-width: 46px; }
+.combo.on { color: var(--fire); animation: pop .35s; }
+.combo .ic { width: 24px; height: 24px; }
+@keyframes pop { 40% { transform: scale(1.3); } }
+.lbody { flex: 1; width: 100%; max-width: 700px; margin: 0 auto; padding: 18px 20px calc(290px + var(--safe-b)); display: flex; flex-direction: column; gap: 18px; }
+.ex-kicker { display: flex; align-items: center; gap: 8px; font-size: clamp(20px, 3.4vw, 26px); font-weight: 900; }
+.ex-kicker.new { color: #8a47d6; font-size: 15px; text-transform: uppercase; letter-spacing: .8px; }
+.sentence { font-size: clamp(22px, 4.4vw, 30px); line-height: 1.6; font-weight: 800; margin: 6px 0 0; }
+.gap-input {
+  font: inherit; color: var(--brand); text-align: center; border: 0; border-bottom: 3px solid var(--brand-m);
+  background: #f1faf4; border-radius: 10px 10px 4px 4px; padding: 0 6px; margin: 0 2px; outline: 0; min-width: 4ch; max-width: 100%;
+}
+.gap-input:focus { border-bottom-color: var(--brand); background: var(--brand-l); }
+.gap-input.ok { color: var(--ok-d); border-bottom-color: var(--ok); background: var(--ok-bg); }
+.gap-input.bad { color: var(--bad-d); border-bottom-color: var(--bad); background: var(--bad-bg); text-decoration: line-through; }
+.slot { display: inline-block; min-width: 6ch; height: 1.3em; vertical-align: -0.2em; border-bottom: 3px dashed #b9c6bd; margin: 0 4px; }
+.slot.filled { border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 12px; padding: 0 12px; height: auto; vertical-align: baseline; background: #fff; color: var(--brand); font: inherit; min-width: 0; }
+.slot.ok { border-color: var(--ok); color: var(--ok-d); background: var(--ok-bg); }
+.slot.bad { border-color: var(--bad); color: var(--bad-d); background: var(--bad-bg); }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.tool { display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--line); background: #fff; border-radius: 99px; padding: 8px 14px; font-weight: 800; font-size: 15px; color: var(--muted); }
+.tool .ic { width: 19px; height: 19px; }
+.tool.on { border-color: #b7d6f7; background: #eef6ff; color: #1c5fc0; }
+.tool:disabled { opacity: .5; }
+.tr { font-size: 17px; color: #1c5fc0; font-weight: 700; background: #eef6ff; padding: 10px 14px; border-radius: 12px; }
+.form-chip { align-self: flex-start; display: inline-flex; gap: 6px; align-items: center; font-weight: 800; color: #8a47d6; background: #f4ecfd; padding: 6px 12px; border-radius: 10px; font-size: 15px; }
+.form-chip .ic { width: 18px; height: 18px; }
+.bank { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px; }
+.chip { border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 14px; background: #fff; padding: 11px 18px; font-weight: 800; font-size: 19px; color: var(--ink); }
+.chip:active { transform: translateY(2px); border-bottom-width: 3px; }
+.chip.used { color: transparent; background: var(--track); border-color: var(--track); }
+.chip .k { display: none; }
+.opts { display: flex; flex-direction: column; gap: 10px; }
+.opt { display: flex; gap: 14px; align-items: center; text-align: left; border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 16px; background: #fff; padding: 14px 16px; font-size: 18px; font-weight: 700; }
+.opt-n { flex: none; width: 30px; height: 30px; border-radius: 9px; border: 2px solid var(--line); display: grid; place-items: center; font-size: 14px; font-weight: 900; color: var(--muted); }
+.opt.sel { border-color: #84c5f4; background: #eef6ff; }
+.opt.sel .opt-n { border-color: #84c5f4; color: #1c5fc0; }
+.opt.ok { border-color: var(--ok); background: var(--ok-bg); }
+.opt.bad { border-color: var(--bad); background: var(--bad-bg); }
+.pick-q { font-size: 26px; }
+.listen-row { display: flex; gap: 14px; align-items: center; }
+.listen-btn { width: 110px; height: 110px; border-radius: 28px; border: 0; background: var(--blue); color: #fff; display: grid; place-items: center; box-shadow: 0 6px 0 #1c5fc0; }
+.listen-btn .ic { width: 52px; height: 52px; }
+.listen-btn.slow { width: 74px; height: 74px; border-radius: 22px; font-weight: 900; font-size: 18px; }
+.listen-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #1c5fc0; }
+.intro { display: flex; flex-direction: column; gap: 12px; }
+.intro-word { display: flex; gap: 16px; align-items: center; }
+.intro-word h1 { font-size: 40px; }
+.intro-tr { font-size: 20px; font-weight: 800; }
+.intro .ctx p:first-child { font-size: 19px; }
+
+.lfoot { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 2px solid var(--line); padding: 16px 16px calc(16px + var(--safe-b)); z-index: 10; }
+.lfoot.ok { background: var(--ok-bg); border-top-color: transparent; animation: up .22s; }
+.lfoot.bad { background: var(--bad-bg); border-top-color: transparent; animation: up .22s; }
+.lfoot-in { max-width: 820px; margin: 0 auto; display: flex; gap: 14px; align-items: center; justify-content: space-between; }
+.lfoot.ok .lfoot-in, .lfoot.bad .lfoot-in { flex-direction: column; align-items: stretch; }
+.fb { display: flex; gap: 14px; align-items: flex-start; }
+.fb-ic { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: #fff; }
+.fb-ic .ic { width: 30px; height: 30px; stroke-width: 3.2; }
+.ok .fb-ic { color: var(--ok); } .bad .fb-ic { color: var(--bad); }
+.fb-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.fb-tx strong { font-size: 22px; font-weight: 900; }
+.ok .fb-tx strong { color: var(--ok-d); } .bad .fb-tx strong { color: var(--bad-d); }
+.fb-sent { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fb-ru { color: var(--muted); font-weight: 600; }
+.fb-note { font-size: 14px; font-weight: 700; color: var(--bad-d); }
+.fb-actions { display: flex; gap: 10px; align-items: center; justify-content: flex-end; }
+.fb-actions .btn { min-width: 170px; }
+.xp-gain { font-weight: 900; color: var(--xp-d); display: inline-flex; align-items: center; gap: 4px; margin-right: auto; animation: pop .4s; }
+.lfoot .btn.ghost { color: var(--muted); }
+@media (max-width: 599px) {
+  .lfoot-in { flex-direction: column-reverse; align-items: stretch; gap: 10px; }
+  .lfoot-in .btn { width: 100%; }
+  .lfoot-in .btn.ghost { box-shadow: none; border: 0; background: none; min-height: 36px; padding: 4px; }
+  .fb-actions { flex-wrap: wrap; }
+  .fb-actions .btn { flex: 1 1 100%; }
+  .fb-actions .link { order: 3; flex: 1 1 100%; }
+  .chip .k { display: none; }
+}
+@media (min-width: 600px) {
+  .lfoot { padding: 22px 24px calc(22px + var(--safe-b)); }
+  .lfoot.ok .lfoot-in, .lfoot.bad .lfoot-in { flex-direction: row; align-items: center; }
+  .fb { flex: 1; }
+  .fb-actions { flex-direction: column; align-items: flex-end; }
+  .xp-gain { margin-right: 0; }
+}
+@media (hover: hover) and (min-width: 768px) {
+  .chip .k, .opt-n { font-size: 12px; }
+  .chip .k { display: inline-block; margin-right: 8px; color: #a1aba4; font-size: 13px; border: 1.5px solid var(--line); border-radius: 6px; padding: 0 5px; vertical-align: 2px; }
+}
+.shake { animation: shake .35s; }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+.summary { min-height: 100dvh; display: flex; justify-content: center; position: relative; overflow: hidden; }
+.sum-in { width: 100%; max-width: 560px; padding: calc(30px + env(safe-area-inset-top)) 20px calc(30px + var(--safe-b)); display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; position: relative; z-index: 1; }
+.sum-in h1 { font-size: 32px; color: var(--xp-d); }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
+.tile { border: 2px solid var(--c); border-radius: 16px; overflow: hidden; background: var(--c); animation: rise .5s both; }
+.tile:nth-child(2) { animation-delay: .1s; } .tile:nth-child(3) { animation-delay: .2s; }
+@keyframes rise { from { transform: translateY(20px); opacity: 0; } }
+.tile-h { color: #fff; font-weight: 900; font-size: 13px; text-transform: uppercase; letter-spacing: .6px; padding: 4px 0; }
+.tile-v { background: #fff; border-radius: 13px; padding: 12px 4px; font-size: 22px; font-weight: 900; color: var(--c); display: flex; align-items: center; justify-content: center; gap: 4px; }
+.tile.xp { --c: var(--xp); } .tile.acc { --c: var(--ok); } .tile.time { --c: var(--blue); }
+.sum-card { width: 100%; text-align: left; border: 2px solid var(--line); border-radius: 18px; padding: 14px 16px; display: flex; gap: 14px; align-items: center; }
+.sum-card.col { flex-direction: column; align-items: stretch; }
+.sum-card .big-fire { width: 52px; height: 52px; color: var(--fire); }
+.plus { display: inline-block; background: var(--fire); color: #fff; border-radius: 99px; padding: 0 8px; font-size: 14px; margin-left: 6px; animation: pop .6s .4s both; }
+.wchange { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 2px solid var(--line); font-weight: 800; }
+.wchange:first-of-type { border-top: 0; }
+.wchange > span:first-child { flex: 1; }
+.confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 3px; animation: fall linear forwards; z-index: 0; }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+.welcome { min-height: 100dvh; display: flex; flex-direction: column; background: linear-gradient(180deg, #fff 0, #f2f8f3 100%); }
+.w-top { display: flex; align-items: center; justify-content: space-between; padding: calc(14px + env(safe-area-inset-top)) 20px 10px; max-width: 1100px; width: 100%; margin: 0 auto; }
+.logo { font-weight: 900; font-size: 20px; color: var(--brand); display: flex; align-items: center; gap: 8px; }
+.logo span { color: var(--ink); }
+.w-hero { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 10px 20px 30px; display: grid; gap: 26px; align-items: center; }
+.w-hero h1 { font-size: clamp(30px, 5.4vw, 52px); line-height: 1.08; letter-spacing: -.5px; }
+.w-hero h1 em { font-style: normal; color: var(--brand); background: linear-gradient(transparent 62%, var(--brand-l) 62%); }
+.w-lead { font-size: clamp(17px, 2vw, 20px); color: var(--muted); font-weight: 600; margin-top: 14px; max-width: 520px; }
+.w-cta { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; max-width: 380px; }
+.w-cta .note { font-size: 14px; color: var(--muted); font-weight: 600; text-align: center; }
+.w-demo { background: #fff; border: 2px solid var(--line); border-radius: 24px; padding: 22px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 14px; }
+.w-demo .sentence { font-size: clamp(22px, 3vw, 28px); }
+.w-demo .bank { justify-content: flex-start; margin-top: 0; }
+.w-res { min-height: 52px; font-weight: 800; border-radius: 14px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; }
+.w-res.ok { background: var(--ok-bg); color: var(--ok-d); }
+.w-res.bad { background: var(--bad-bg); color: var(--bad-d); }
+.w-res.idle { background: #f3f6f4; color: var(--muted); font-weight: 700; }
+.w-feats { display: grid; gap: 12px; grid-template-columns: 1fr; width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 20px 40px; }
+.feat { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 16px; }
+.feat .f-ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--brand-l); color: var(--brand); flex: none; }
+.feat b { display: block; font-size: 17px; }
+.feat span { color: var(--muted); font-weight: 600; font-size: 15px; }
+@media (min-width: 860px) {
+  .w-hero { grid-template-columns: 1.05fr 1fr; padding-top: 40px; gap: 48px; }
+  .w-feats { grid-template-columns: repeat(3, 1fr); }
+}
+.ob { min-height: 100dvh; display: flex; flex-direction: column; }
+.ob-body { flex: 1; width: 100%; max-width: 620px; margin: 0 auto; padding: 16px 20px 140px; display: flex; flex-direction: column; gap: 16px; }
+.ob-q { display: flex; gap: 14px; align-items: flex-end; }
+.ob-q .bubble { position: relative; background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 12px 16px; font-weight: 800; font-size: 19px; margin-bottom: 18px; }
+.ob-opts { display: flex; flex-direction: column; gap: 10px; }
+.ob-opt { display: flex; align-items: center; gap: 14px; text-align: left; border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 16px; background: #fff; padding: 14px 16px; font-weight: 800; font-size: 17px; }
+.ob-opt small { display: block; color: var(--muted); font-weight: 600; font-size: 14px; }
+.ob-opt.on { border-color: #84c5f4; background: #eef6ff; }
+.ob-opt .lv { width: 44px; height: 44px; border-radius: 12px; background: var(--brand-l); color: var(--brand-d); display: grid; place-items: center; font-weight: 900; flex: none; }
+
+.toast { position: fixed; left: 50%; bottom: calc(96px + var(--safe-b)); transform: translate(-50%, 20px); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 14px; font-weight: 800; opacity: 0; pointer-events: none; transition: .25s; z-index: 120; max-width: calc(100vw - 32px); text-align: center; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+@media (min-width: 768px) { .toast { bottom: 32px; } }
+.proto { position: fixed; left: 12px; bottom: calc(92px + var(--safe-b)); z-index: 70; }
+body.clean .proto { display: none; }
+@media (min-width: 768px) { .proto { left: auto; right: 16px; bottom: 16px; } }
+body.focus-mode .proto { bottom: calc(16px + var(--safe-b)); left: auto; right: 16px; }
+body.focus-mode .proto-menu { left: auto; right: 0; }
+body.in-lesson .proto, body.in-onboarding .proto { display: none; }
+.proto-btn { background: rgb(21 33 26 / 82%); color: #fff; border: 0; border-radius: 99px; padding: 8px 12px; font-weight: 800; font-size: 13px; display: inline-flex; gap: 6px; align-items: center; backdrop-filter: blur(6px); }
+.proto-btn .ic { width: 16px; height: 16px; }
+.proto-menu { position: absolute; bottom: calc(100% + 8px); left: 0; background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 8px; width: 250px; box-shadow: 0 12px 40px rgb(0 0 0 / 18%); display: flex; flex-direction: column; }
+@media (min-width: 768px) { .proto-menu { left: auto; right: 0; } }
+.proto-menu a { padding: 9px 12px; border-radius: 10px; font-weight: 700; font-size: 15px; color: var(--ink); text-decoration: none; }
+.proto-menu a:hover, .proto-menu a.on { background: var(--brand-l); }
+.proto-menu .sep { border-top: 2px solid var(--line); margin: 6px 4px; }
+.proto-menu small { color: var(--muted); padding: 4px 12px; font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <clipPath id="ukc"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath>
+  </defs>
+  <symbol id="flag-en" viewBox="0 0 60 30"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#ukc)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></symbol>
+  <symbol id="flag-pl" viewBox="0 0 60 30"><rect width="60" height="15" fill="#fff"/><rect y="15" width="60" height="15" fill="#dc143c"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6.5A2.5 2.5 0 0 0 4 20.5 2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8 7h8M8 11h5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6M3 20h18"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.1 6.3 20.2l1.2-6.3L2.8 9.5l6.4-.8z"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-translate" viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2M6 5c.5 3 2.5 5.5 5 7M11 5c-.8 3.5-3.3 6.5-6.5 8M13 21l4-9 4 9M14.5 18h5"/></symbol>
+  <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9.5 17h5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2c.6 3.2 2.6 4.7 4.3 6.6A7.6 7.6 0 0 1 18.5 14a6.5 6.5 0 0 1-13 0c0-2.4 1.1-4.2 2.6-5.6.2 1.6.9 2.8 2.1 3.4C9.6 8.4 10.4 4.8 12 2z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M11 3l1.8 4.7L17.5 9.5l-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8zM18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-quote" viewBox="0 0 24 24"><path d="M7 7h4v4c0 3-1.5 5-4 6M14 7h4v4c0 3-1.5 5-4 6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 13l2 2 4-4"/></symbol>
+  <symbol id="i-volume-off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9l4 6M21 9l-4 6"/></symbol>
+</svg>
+
+<div class="shell" id="shell">
+  <nav class="sidebar" id="sidebar" aria-label="Основная навигация"></nav>
+  <div class="col">
+    <header class="topbar" id="topbar"></header>
+    <main id="main"></main>
+  </div>
+  <aside class="rail" id="rail"></aside>
+  <nav class="tabbar" id="tabbar" aria-label="Основная навигация"></nav>
+</div>
+<div class="focus" id="focus" hidden></div>
+<div class="sheet-wrap" id="sheet" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="proto" id="proto"></div>
+
+<script>
+const S = {
+  name: 'Дима', level: 'B1', course: 'Английский',
+  xp: 30, goal: 50, streak: 12, streakToday: false, freezes: 1, record: 21,
+  unitDone: 2, sound: true,
+  wordsFilter: 'all', wordsQuery: '',
+  addTab: 'word', found: null, extracted: null,
+  demo: null, ob: { step: 0, lang: null, level: null, mins: null },
+  reminder: true, proto: false,
+};
+const WEEK_LABELS = ['Ср', 'Чт', 'Пт', 'Сб', 'Вс', 'Пн', 'Вт'];
+const WEEK_XP = [55, 40, 80, 25, 60, 70];
+
+const C = (en, ru, form, src, ok) => ({ en, ru, form, src, ok });
+const WORDS = [
+  { word: 'thorough', ipa: '/ˈθʌrə/', tr: 'тщательный, подробный', level: 'B1', topic: 'Работа', strength: 0, contexts: [
+    C('The doctor was very thorough and checked everything twice.', 'Врач был очень внимательным и всё перепроверил дважды.', 'thorough', 'AI', false),
+    C('We need a thorough review before the release.', 'Перед релизом нужна тщательная проверка.', 'thorough', 'Из твоего текста', false),
+    C('Thanks for such a thorough answer!', 'Спасибо за такой подробный ответ!', 'thorough', 'AI', false)] },
+  { word: 'postpone', ipa: '/pəʊstˈpəʊn/', tr: 'откладывать, переносить', level: 'B1', topic: 'Работа', strength: 2, contexts: [
+    C('We had to postpone the meeting until Friday.', 'Нам пришлось перенести встречу на пятницу.', 'postpone', 'AI', true),
+    C('He postponed the call twice last month.', 'В прошлом месяце он дважды переносил звонок.', 'postponed', 'Из твоего текста', true),
+    C("Don't postpone the decision for too long.", 'Не откладывай решение надолго.', 'postpone', 'AI', false)] },
+  { word: 'reliable', ipa: '/rɪˈlaɪəbl/', tr: 'надёжный', level: 'B1', topic: 'Работа', strength: 3, contexts: [
+    C("She's really reliable — she has never missed a deadline.", 'Она очень надёжная — ни разу не сорвала дедлайн.', 'reliable', 'AI', true),
+    C('We need a reliable internet connection for the call.', 'Для звонка нужен надёжный интернет.', 'reliable', 'AI', true),
+    C('Is this source reliable?', 'Этот источник надёжный?', 'reliable', 'Своё', false)] },
+  { word: 'negotiate', ipa: '/nɪˈɡəʊʃieɪt/', tr: 'договариваться, вести переговоры', level: 'B1', topic: 'Работа', strength: 1, weak: true, miss: 3, contexts: [
+    C('We need to negotiate a better price with the supplier.', 'Нам нужно договориться с поставщиком о лучшей цене.', 'negotiate', 'AI', false),
+    C('They negotiated a smaller scope for the first release.', 'Они договорились об уменьшенном объёме первого релиза.', 'negotiated', 'Из твоего текста', true),
+    C("It's hard to negotiate when you're tired.", 'Сложно вести переговоры, когда ты устал.', 'negotiate', 'AI', false)] },
+  { word: 'workload', ipa: '/ˈwɜːkləʊd/', tr: 'нагрузка (рабочая)', level: 'B1', topic: 'Работа', strength: 2, contexts: [
+    C("My workload is too heavy this week, so I can't take new tasks.", 'На этой неделе у меня слишком большая нагрузка — новые задачи не возьму.', 'workload', 'AI', true),
+    C('The new tool reduced our workload by half.', 'Новый инструмент вдвое снизил нашу нагрузку.', 'workload', 'AI', false)] },
+  { word: 'deadline', ipa: '/ˈdedlaɪn/', tr: 'крайний срок, дедлайн', level: 'A2', topic: 'Работа', strength: 4, contexts: [
+    C('The deadline is next Monday.', 'Дедлайн — в следующий понедельник.', 'deadline', 'AI', true),
+    C('We missed the deadline by two days.', 'Мы сорвали срок на два дня.', 'deadline', 'AI', true),
+    C('Can we move the deadline?', 'Можем сдвинуть дедлайн?', 'deadline', 'Своё', true)] },
+  { word: 'eventually', ipa: '/ɪˈventʃuəli/', tr: 'в итоге, в конце концов', level: 'B1', topic: 'Общее', strength: 4, contexts: [
+    C('Eventually, we agreed on a realistic timeline.', 'В итоге мы договорились о реалистичных сроках.', 'Eventually', 'Из твоего текста', true),
+    C('It took months, but eventually it worked.', 'Ушли месяцы, но в итоге всё заработало.', 'eventually', 'AI', true),
+    C("You'll get used to it eventually.", 'Со временем ты привыкнешь.', 'eventually', 'AI', true)] },
+  { word: 'commute', ipa: '/kəˈmjuːt/', tr: 'дорога на работу; ездить на работу', level: 'B1', topic: 'Быт', strength: 3, contexts: [
+    C('My commute takes about forty minutes.', 'Дорога на работу занимает минут сорок.', 'commute', 'AI', true),
+    C('I commute by train every day.', 'Я каждый день езжу на работу на поезде.', 'commute', 'AI', true),
+    C('Working from home means no commute.', 'Работа из дома — это никакой дороги в офис.', 'commute', 'AI', false)] },
+  { word: 'delegate', ipa: '/ˈdelɪɡeɪt/', tr: 'поручать, делегировать', level: 'B2', topic: 'Работа', strength: 1, weak: true, miss: 2, contexts: [
+    C('A good manager knows how to delegate.', 'Хороший менеджер умеет делегировать.', 'delegate', 'AI', false),
+    C('She delegated the report to her assistant.', 'Она поручила отчёт ассистенту.', 'delegated', 'AI', true)] },
+  { word: 'reluctant', ipa: '/rɪˈlʌktənt/', tr: 'неохотный; не желающий', level: 'B2', topic: 'Эмоции', strength: 1, weak: true, miss: 2, contexts: [
+    C('He was reluctant to share his salary.', 'Он не хотел говорить о своей зарплате.', 'reluctant', 'AI', false),
+    C("I'm reluctant to change teams right now.", 'Мне не очень хочется сейчас менять команду.', 'reluctant', 'Своё', false)] },
+  { word: 'overwhelmed', ipa: '/ˌəʊvəˈwelmd/', tr: 'перегруженный, подавленный', level: 'B1', topic: 'Эмоции', strength: 2, weak: true, miss: 1, contexts: [
+    C('I feel overwhelmed by all these emails.', 'Я тону во всех этих письмах.', 'overwhelmed', 'AI', true),
+    C('New hires often feel overwhelmed in the first week.', 'Новички часто теряются в первую неделю.', 'overwhelmed', 'AI', false)] },
+  { word: 'straightforward', ipa: '/ˌstreɪtˈfɔːwəd/', tr: 'простой, прямолинейный', level: 'B1', topic: 'Общее', strength: 4, contexts: [
+    C('The process is quite straightforward.', 'Процесс довольно простой.', 'straightforward', 'AI', true),
+    C('Thanks for a straightforward answer.', 'Спасибо за прямой ответ.', 'straightforward', 'AI', true),
+    C("It's not as straightforward as it looks.", 'Это не так просто, как кажется.', 'straightforward', 'AI', true)] },
+];
+const WD = () => Object.fromEntries(WORDS.map((w) => [w.word, w]));
+
+const LESSON = [
+  { type: 'intro', w: 'thorough' },
+  { type: 'bank', w: 'thorough', s: 'The doctor was very ___ and checked everything twice.', ru: 'Врач был очень внимательным и всё перепроверил дважды.', ans: 'thorough', bank: ['reliable', 'thorough', 'eventually', 'postpone'] },
+  { type: 'type', w: 'reliable', s: "She's really ___ — she has never missed a deadline.", ru: 'Она очень надёжная — ни разу не сорвала дедлайн.', ans: 'reliable' },
+  { type: 'listen', w: 'negotiate', s: 'We need to ___ a better price with the supplier.', ru: 'Нам нужно договориться с поставщиком о лучшей цене.', ans: 'negotiate' },
+  { type: 'pick', w: 'postpone', opts: [
+    { s: 'I postponed the window because it was cold.', ok: false },
+    { s: "Let's postpone the trip until the weather gets better.", ok: true, ru: 'Давай перенесём поездку, пока не наладится погода.' },
+    { s: 'She postpones very fast when she runs.', ok: false }] },
+  { type: 'type', w: 'postpone', s: 'He ___ the call twice last month.', ru: 'В прошлом месяце он дважды переносил звонок.', ans: 'postponed', lemma: 'postpone', form: 'прошедшее время (past simple)' },
+  { type: 'type', w: 'workload', s: "My ___ is too heavy this week, so I can't take new tasks.", ru: 'На этой неделе у меня слишком большая нагрузка — новые задачи не возьму.', ans: 'workload' },
+];
+const LESSON_LABELS = ['Новое слово', 'Выбор слова в предложении', 'Ввод в предложении', 'На слух', 'Правильный контекст', 'Форма слова', 'Ввод в предложении'];
+
+const UNIT_NODES = [
+  { k: 'lesson', t: 'Урок 1', d: 'deadline, commute, eventually', icon: 'star' },
+  { k: 'lesson', t: 'Урок 2', d: 'postpone, overwhelmed', icon: 'star' },
+  { k: 'lesson', t: 'Урок 3', d: 'thorough, reliable, negotiate, workload', icon: 'star' },
+  { k: 'review', t: 'Повторение', d: 'Слова уроков 1–3 в новых предложениях', icon: 'dumbbell' },
+  { k: 'lesson', t: 'Урок 4', d: 'delegate, reluctant, straightforward', icon: 'star' },
+  { k: 'story', t: 'Мини-история', d: 'Все слова раздела в одном рассказе', icon: 'quote' },
+  { k: 'trophy', t: 'Проверка раздела', d: 'Открывает раздел 3 «Путешествия»', icon: 'trophy' },
+];
+const PATH_X = [0, -58, -86, -58, 0, 58, 86];
+
+const AI_DB = {
+  commute: { ipa: '/kəˈmjuːt/', tr: 'дорога на работу; ездить на работу', level: 'B1', ctx: [
+    ['My commute takes about forty minutes.', 'Дорога на работу занимает минут сорок.'],
+    ['I commute by train every day.', 'Я каждый день езжу на работу на поезде.'],
+    ['Working from home means no commute.', 'Работа из дома — это никакой дороги в офис.'],
+    ['The commute is the worst part of my day.', 'Дорога — худшая часть моего дня.']] },
+  sustainable: { ipa: '/səˈsteɪnəbl/', tr: 'устойчивый, экологичный', level: 'B2', ctx: [
+    ['We want to build a sustainable business.', 'Мы хотим построить устойчивый бизнес.'],
+    ['This pace is not sustainable for the team.', 'Такой темп команда долго не выдержит.'],
+    ['They switched to sustainable packaging.', 'Они перешли на экологичную упаковку.']] },
+};
+const SAMPLE_TEXT = 'Our team lead decided to postpone the release. The workload was huge, and the client kept asking for a more thorough review. Eventually, we agreed on a realistic timeline and reduced the scope of the first version.';
+const EXTRACT = [
+  { word: 'release', tr: 'релиз, выпуск', s: 'Our team lead decided to postpone the release.' },
+  { word: 'realistic', tr: 'реалистичный', s: 'Eventually, we agreed on a realistic timeline and reduced the scope of the first version.' },
+  { word: 'timeline', tr: 'сроки, график', s: 'Eventually, we agreed on a realistic timeline and reduced the scope of the first version.' },
+  { word: 'scope', tr: 'объём (работ), рамки', s: 'Eventually, we agreed on a realistic timeline and reduced the scope of the first version.' },
+];
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const icon = (id, cls = '') => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const flag = (c = 'en') => `<span class="flag"><svg viewBox="0 0 60 30" preserveAspectRatio="none"><use href="#flag-${c}"/></svg></span>`;
+const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const plural = (n, one, few, many) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? few : many; };
+
+function hl(sentence, form, stem = false) {
+  const re = new RegExp(`(^|[^\\p{L}])(${reEsc(form)}${stem ? '\\p{L}*' : ''})(?![\\p{L}])`, 'iu');
+  return esc(sentence).replace(re, '$1<mark>$2</mark>');
+}
+function norm(s) { return s.toLowerCase().trim().replace(/[^\p{L}\p{N}'\- ]/gu, '').replace(/\s+/g, ' '); }
+function lev(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+function statusOf(w) { return w.strength >= 4 ? 'Освоено' : w.strength === 3 ? 'Знакомое' : w.strength >= 1 ? 'Учу' : 'Новое'; }
+function strength(n) { return `<span class="str s${n}" title="Сила слова: ${n} из 4" aria-label="Сила слова ${n} из 4"><i></i><i></i><i></i><i></i></span>`; }
+function ring(v, max, size = 76, color = 'var(--xp)') {
+  const r = (size - 12) / 2, c = 2 * Math.PI * r, p = clamp(v / max, 0, 1), h = size / 2;
+  return `<div class="ring" style="width:${size}px;height:${size}px" role="img" aria-label="${v} из ${max} XP">
+    <svg width="${size}" height="${size}"><circle cx="${h}" cy="${h}" r="${r}" stroke="var(--track)" stroke-width="10" fill="none"/>
+    <circle cx="${h}" cy="${h}" r="${r}" stroke="${color}" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}" transform="rotate(-90 ${h} ${h})"/></svg>
+    <div class="ring-tx"><b>${v}</b><span>/${max} XP</span></div></div>`;
+}
+function mascot(mood = 'idle', size = 96) {
+  const cheer = mood === 'cheer', think = mood === 'think';
+  return `<svg width="${size}" height="${size}" viewBox="0 0 200 200" aria-hidden="true" style="flex:none">
+  <ellipse cx="100" cy="184" rx="46" ry="8" fill="#183b2518"/><ellipse cx="78" cy="168" rx="16" ry="8" fill="#1b4332"/><ellipse cx="122" cy="168" rx="16" ry="8" fill="#1b4332"/>
+  ${cheer ? '<ellipse cx="62" cy="112" rx="11" ry="18" fill="#2d6a4f" transform="rotate(-30 62 112)"/>' : ''}
+  <ellipse cx="100" cy="128" rx="42" ry="38" fill="#2d6a4f"/><path d="M62 86l-22-38 36 18z" fill="#40916c"/><path d="M138 86l22-38-36 18z" fill="#40916c"/>
+  <path d="M68 78l-14-24 26 12z" fill="#d8f3dc"/><path d="M132 78l14-24-26 12z" fill="#d8f3dc"/><ellipse cx="100" cy="92" rx="48" ry="44" fill="#2d6a4f"/>
+  <ellipse cx="100" cy="102" rx="34" ry="26" fill="#d8f3dc"/><ellipse cx="82" cy="80" rx="13" ry="15" fill="#fff"/><ellipse cx="118" cy="80" rx="13" ry="15" fill="#fff"/>
+  <circle cx="${think ? 86 : 84}" cy="${cheer ? 78 : think ? 78 : 82}" r="6" fill="#17231c"/><circle cx="${think ? 122 : 120}" cy="${cheer ? 78 : think ? 78 : 82}" r="6" fill="#17231c"/>
+  <circle cx="86" cy="78" r="2" fill="#fff"/><circle cx="122" cy="78" r="2" fill="#fff"/><ellipse cx="100" cy="98" rx="8" ry="6" fill="#95d5b2"/>
+  <path d="${cheer ? 'M86 108c8 12 20 12 28 0' : think ? 'M92 112h16' : 'M90 110c6 7 14 7 20 0'}" fill="none" stroke="#1b4332" stroke-width="3" stroke-linecap="round"/>
+  <rect x="128" y="118" width="36" height="28" rx="5" fill="#fff" stroke="#2d6a4f" stroke-width="3"/><path d="M136 128h20M136 136h14" stroke="#95d5b2" stroke-width="3" stroke-linecap="round"/>
+  </svg>`;
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), 2400);
+}
+function speak(text, rate = 0.95) {
+  const ss = window.speechSynthesis;
+  if (!ss) { toast('Озвучка недоступна в этом браузере'); return; }
+  ss.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-GB';
+  u.rate = rate;
+  const v = ss.getVoices().find((x) => /^en[-_](GB|US)/i.test(x.lang));
+  if (v) u.voice = v;
+  ss.speak(u);
+}
+let AC;
+function beep(ok) {
+  if (!S.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime;
+    (ok ? [[660, 0], [990, 0.09]] : [[240, 0], [190, 0.11]]).forEach(([f, d]) => {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = ok ? 'sine' : 'triangle';
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t + d);
+      g.gain.exponentialRampToValueAtTime(0.12, t + d + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.2);
+      o.connect(g).connect(AC.destination);
+      o.start(t + d);
+      o.stop(t + d + 0.22);
+    });
+  } catch (e) {}
+}
+function openSheet(html) {
+  const w = $('#sheet');
+  w.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
+  w.hidden = false;
+}
+function closeSheet() { const w = $('#sheet'); w.hidden = true; w.innerHTML = ''; }
+
+const NAV = [
+  { id: 'home', label: 'Учить', icon: 'home' },
+  { id: 'words', label: 'Слова', icon: 'book' },
+  { id: 'add', label: 'Добавить', icon: 'plus', accent: true },
+  { id: 'progress', label: 'Прогресс', icon: 'chart' },
+  { id: 'profile', label: 'Профиль', icon: 'user' },
+];
+const FOCUS = ['welcome', 'onboarding', 'lesson', 'summary'];
+let L = null, R = null;
+
+function route() { return location.hash.slice(1) || 'home'; }
+function go(r) { if (location.hash === '#' + r) render(); else location.hash = r; }
+
+function render() {
+  const full = route();
+  const [r, arg] = full.split('-');
+  closeSheet();
+  document.body.classList.toggle('focus-mode', FOCUS.includes(r));
+  document.body.classList.toggle('in-lesson', r === 'lesson');
+  document.body.classList.toggle('in-onboarding', r === 'onboarding');
+  if (FOCUS.includes(r)) {
+    $('#focus').hidden = false;
+    if (r === 'welcome') renderWelcome();
+    if (r === 'onboarding') renderOnboarding();
+    if (r === 'lesson') {
+      if (!L || arg !== undefined) startLesson(Number(arg) || 0);
+      renderLesson();
+    }
+    if (r === 'summary') { if (!R) R = fakeResult(); renderSummary(); }
+  } else {
+    $('#focus').hidden = true;
+    $('#focus').innerHTML = '';
+    L = null;
+    renderChrome(r);
+    renderMain(r);
+    window.scrollTo(0, 0);
+  }
+  renderProto(full);
+}
+function renderMain(r = route()) {
+  const fn = { home: renderHome, words: renderWords, add: renderAdd, progress: renderProgress, profile: renderProfile }[r] || renderHome;
+  $('#main').innerHTML = fn();
+}
+
+function renderChrome(r) {
+  $('#sidebar').innerHTML = `
+    <a class="side-logo" href="#home">${mascot('idle', 38)}<span class="lbl">Vocab<span>Coach</span></span></a>
+    ${NAV.map((n) => `<button class="side-item ${r === n.id ? 'on' : ''}" data-go="${n.id}" aria-current="${r === n.id ? 'page' : 'false'}">${icon(n.icon)}<span class="lbl">${n.label}</span></button>`).join('')}
+    <div class="side-foot"><button class="side-item" data-go="profile">${flag('en')}<span class="lbl">Английский · ${S.level}</span></button></div>`;
+  $('#tabbar').innerHTML = NAV.map((n) => `
+    <button class="tab ${n.accent ? 'accent' : ''} ${r === n.id ? 'on' : ''}" data-go="${n.id}" aria-current="${r === n.id ? 'page' : 'false'}">
+      ${n.accent ? `<span class="ic-wrap">${icon(n.icon)}</span>` : icon(n.icon)}<span>${n.label}</span></button>`).join('');
+  $('#topbar').innerHTML = `
+    <button class="pill" data-go="profile" aria-label="Курс: английский, уровень ${S.level}">${flag('en')} ${S.level}</button>
+    <div class="stats">
+      <button class="pill fire ${S.streakToday ? '' : 'off'}" data-go="progress" aria-label="Серия ${S.streak} дней">${icon('flame', 'fill')} ${S.streak}</button>
+      <button class="pill xp" data-go="progress" aria-label="${S.xp} из ${S.goal} XP сегодня">${icon('bolt', 'fill')} ${S.xp}/${S.goal}</button>
+    </div>`;
+  renderRail();
+}
+function renderRail() {
+  const weak = WORDS.filter((w) => w.weak);
+  $('#rail').innerHTML = `
+    <div class="rail-stats">
+      <button class="pill" data-go="profile">${flag('en')} ${S.level}</button>
+      <button class="pill fire ${S.streakToday ? '' : 'off'}" data-go="progress">${icon('flame', 'fill')} ${S.streak}</button>
+      <button class="pill xp" data-go="progress">${icon('bolt', 'fill')} ${S.xp}</button>
+    </div>
+    <section class="card">
+      <h3>Цель дня</h3>
+      <div class="goal-row">${ring(S.xp, S.goal, 72)}<p class="muted">${S.xp >= S.goal ? 'Выполнено! Всё, что дальше — бонус.' : `Ещё <b style="color:var(--ink)">${S.goal - S.xp} XP</b> — примерно один урок.`}</p></div>
+    </section>
+    <section class="card">
+      <h3>Серия: ${S.streak} ${plural(S.streak, 'день', 'дня', 'дней')}</h3>
+      ${weekDots()}
+      <p class="muted small" style="margin-top:10px">${icon('snow')} ${S.freezes} заморозка в запасе — один пропуск не сбросит серию.</p>
+    </section>
+    ${weak.length ? `<section class="card">
+      <h3>Слова путаются</h3>
+      <ul class="mini-list">${weak.slice(0, 3).map((w) => `<li>${w.word}<span>${w.tr.split(',')[0]}</span></li>`).join('')}</ul>
+      <button class="btn sm ghost wide" data-act="startLesson">${icon('dumbbell')} Закрепить · 2 мин</button>
+    </section>` : ''}
+    <section class="card">
+      <h3>Встретил новое слово?</h3>
+      <p class="muted small" style="margin-bottom:10px">Добавь его вместе с предложением, где увидел, — так оно запомнится быстрее.</p>
+      <button class="btn sm wide" data-go="add">${icon('plus')} Добавить слово</button>
+    </section>`;
+}
+function weekDots() {
+  return `<div class="week">${WEEK_LABELS.map((d, i) => {
+    const today = i === 6;
+    const on = today ? S.streakToday : true;
+    return `<div class="day ${on ? 'on' : ''} ${today ? 'today' : ''}"><i>${icon('flame', 'fill')}</i>${d}</div>`;
+  }).join('')}</div>`;
+}
+
+function renderHome() {
+  const left = Math.max(0, S.goal - S.xp);
+  const weak = WORDS.filter((w) => w.weak).length;
+  const next = Math.min(S.unitDone, UNIT_NODES.length - 1);
+  const nextNode = UNIT_NODES[next];
+  return `
+  <section class="card today">
+    ${ring(S.xp, S.goal, 84)}
+    <div>
+      <div class="eyebrow">Сегодня</div>
+      <h2>${left ? `Ещё ${left} XP — это один урок` : 'Цель дня выполнена!'}</h2>
+      <p class="muted small">${S.streakToday ? `Серия ${S.streak} ${plural(S.streak, 'день', 'дня', 'дней')} — сохранена` : `Пройди урок — и серия станет ${S.streak + 1} ${plural(S.streak + 1, 'день', 'дня', 'дней')}`}</p>
+    </div>
+    <button class="btn" data-act="startLesson">${nextNode.t} · ~4 мин</button>
+  </section>
+  ${weak ? `<button class="weak-banner" data-act="weakGo">${icon('dumbbell')}<span><b>${weak} ${plural(weak, 'слово путается', 'слова путаются', 'слов путаются')}</b><span class="muted"> — закрепи за 2 минуты</span></span>${icon('chev')}</button>` : ''}
+  <div class="unit done-unit">${icon('check')}<div><b>Раздел 1 · Знакомство и быт</b><div class="muted small">Пройден · 10 слов освоено</div></div></div>
+  <section class="unit">
+    <div class="unit-head">
+      <div><div class="unit-k">Раздел 2 · B1</div><h2>Работа и офис</h2><p>12 слов · 32 контекста</p></div>
+      <button class="unit-btn" data-act="unitWords">${icon('book')} Слова</button>
+    </div>
+    <div class="unit-prog" aria-label="Пройдено ${S.unitDone} из ${UNIT_NODES.length}"><i style="width:${(S.unitDone / UNIT_NODES.length) * 100}%"></i></div>
+  </section>
+  <ol class="path">
+    ${UNIT_NODES.map((n, i) => {
+      const st = i < S.unitDone ? 'done' : i === S.unitDone ? 'current' : 'locked';
+      const ic = st === 'done' ? 'check' : st === 'locked' ? (n.k === 'lesson' ? 'lock' : n.icon) : n.icon;
+      const side = PATH_X[i] > 0 ? 'r' : 'l';
+      return `<li style="--x:${PATH_X[i]}" data-side="${side}" class="${st === 'current' ? 'is-current' : ''}">
+        ${st === 'current' ? `<div class="node-pop">${i === 0 ? 'Начать' : 'Продолжить'}</div>` : ''}
+        <button class="node ${st}" data-act="node" data-v="${i}" aria-label="${n.t}: ${st === 'done' ? 'пройден' : st === 'current' ? 'текущий' : 'закрыт'}">${icon(ic, n.k === 'lesson' && st !== 'done' && st !== 'locked' ? 'fill' : '')}</button>
+        <span class="node-label">${n.t}</span>
+      </li>`;
+    }).join('')}
+  </ol>
+  <div class="unit locked">${icon('lock')}<div><b>Раздел 3 · Путешествия</b><div class="small">Откроется после проверки раздела 2</div></div></div>`;
+}
+
+const FILTERS = [
+  { id: 'all', label: 'Все', f: () => true },
+  { id: 'weak', label: 'Путаются', f: (w) => w.weak },
+  { id: 'learning', label: 'Учу', f: (w) => w.strength >= 1 && w.strength <= 2 },
+  { id: 'familiar', label: 'Знакомые', f: (w) => w.strength === 3 },
+  { id: 'new', label: 'Новые', f: (w) => w.strength === 0 },
+  { id: 'mastered', label: 'Освоено', f: (w) => w.strength >= 4 },
+];
+function renderWords() {
+  const total = WORDS.reduce((a, w) => a + w.contexts.length, 0);
+  const ok = WORDS.reduce((a, w) => a + w.contexts.filter((c) => c.ok).length, 0);
+  const groups = [
+    WORDS.filter((w) => w.strength === 0).length,
+    WORDS.filter((w) => w.strength >= 1 && w.strength <= 2).length,
+    WORDS.filter((w) => w.strength === 3).length,
+    WORDS.filter((w) => w.strength >= 4).length,
+  ];
+  return `
+  <div class="page-h"><h1>Мои слова</h1><button class="btn sm" data-go="add">${icon('plus')} Добавить</button></div>
+  <section class="card">
+    <div><b style="font-size:22px">${ok} из ${total}</b> <span class="muted" style="font-weight:700">контекстов освоено</span></div>
+    <div class="seg-bar">${groups.map((g, i) => `<i class="c${i}" style="flex:${g}"></i>`).join('')}</div>
+    <div class="legend">
+      <span><i class="dot c0"></i>Новые <b>${groups[0]}</b></span><span><i class="dot c1"></i>Учу <b>${groups[1]}</b></span>
+      <span><i class="dot c2"></i>Знакомые <b>${groups[2]}</b></span><span><i class="dot c3"></i>Освоены <b>${groups[3]}</b></span>
+    </div>
+    <p class="muted small" style="margin-top:10px">Слово освоено, когда ты вспомнил его без подсказки в&nbsp;3&nbsp;разных предложениях.</p>
+  </section>
+  <label class="search">${icon('search')}<input id="wordSearch" type="search" placeholder="Найти слово или перевод" value="${esc(S.wordsQuery)}" aria-label="Поиск по словам"></label>
+  <div class="chips-row" role="tablist">${FILTERS.map((f) => `<button class="fchip ${S.wordsFilter === f.id ? 'on' : ''}" role="tab" aria-selected="${S.wordsFilter === f.id}" data-act="filter" data-v="${f.id}">${f.label}<b>${WORDS.filter(f.f).length}</b></button>`).join('')}</div>
+  <ul class="word-list" id="wordList">${wordItems()}</ul>`;
+}
+function wordItems() {
+  const f = FILTERS.find((x) => x.id === S.wordsFilter).f;
+  const q = norm(S.wordsQuery);
+  const list = WORDS.filter(f).filter((w) => !q || norm(w.word).includes(q) || norm(w.tr).includes(q));
+  if (!list.length) return `<li class="empty">Ничего не нашлось. <button class="link" data-go="add">Добавить «${esc(S.wordsQuery || 'слово')}»</button></li>`;
+  return list.map((w) => `<li><button class="word-row" data-act="openWord" data-v="${w.word}">
+      <div class="wr-main"><div class="wr-word">${w.word}${w.weak ? '<span class="tag bad">путается</span>' : ''}${w.strength === 0 ? '<span class="tag brand">новое</span>' : ''}</div><div class="wr-tr">${esc(w.tr)}</div></div>
+      <div class="wr-ctx" title="Контексты: ${w.contexts.filter((c) => c.ok).length} из ${w.contexts.length}">${w.contexts.map((c) => `<i class="${c.ok ? 'on' : ''}"></i>`).join('')}</div>
+      ${strength(w.strength)}
+    </button></li>`).join('');
+}
+function wordSheet(id) {
+  const w = WD()[id];
+  const ok = w.contexts.filter((c) => c.ok).length;
+  return `
+  <div class="sheet-h">
+    <button class="speak" data-act="speak" data-v="${esc(w.word)}" aria-label="Произнести">${icon('speaker')}</button>
+    <div><h2>${w.word}</h2><div class="ipa">${w.ipa}</div></div>
+    <span class="tag">${w.level}</span>
+    <button class="icon-btn" data-act="closeSheet" aria-label="Закрыть">${icon('x')}</button>
+  </div>
+  <p class="sheet-tr">${esc(w.tr)}</p>
+  <div style="display:flex;gap:10px;align-items:center;font-weight:800">${strength(w.strength)} ${statusOf(w)} <span class="muted">· ${ok} из ${w.contexts.length} контекстов${w.weak ? ` · ошибок: ${w.miss}` : ''}</span></div>
+  <div class="sheet-sec">
+    <h3>Контексты</h3>
+    ${w.contexts.map((c) => `<div class="ctx ${c.ok ? 'ok' : ''}">
+      <button class="speak sm" data-act="speak" data-v="${esc(c.en)}" aria-label="Прослушать">${icon('speaker')}</button>
+      <div><p>${hl(c.en, c.form)}</p><p class="muted">${esc(c.ru)}</p>
+      <div class="meta"><span class="tag ${c.src === 'AI' ? '' : 'brand'}">${c.src === 'AI' ? icon('sparkle') + ' AI' : c.src}</span>${c.ok ? '<span class="tag ok">вспомнил без подсказки</span>' : ''}</div></div>
+    </div>`).join('')}
+    <div id="ownCtx"><button class="btn ghost wide sm" data-act="ownCtx">${icon('plus')} Своё предложение</button></div>
+  </div>
+  <div class="sheet-actions"><button class="btn" data-act="startLesson">${icon('dumbbell')} Тренировать</button></div>`;
+}
+
+function renderAdd() {
+  const tabs = [['word', 'Слово', 'plus'], ['text', 'Из текста', 'doc'], ['decks', 'Подборки', 'layers']];
+  return `
+  <div class="page-h"><h1>Добавить слова</h1></div>
+  <div class="seg" role="tablist">${tabs.map(([id, l, ic]) => `<button role="tab" aria-selected="${S.addTab === id}" class="${S.addTab === id ? 'on' : ''}" data-act="addTab" data-v="${id}">${icon(ic)}${l}</button>`).join('')}</div>
+  ${S.addTab === 'word' ? addWordTab() : S.addTab === 'text' ? addTextTab() : addDecksTab()}`;
+}
+function addWordTab() {
+  return `
+  <section class="card">
+    <label class="f" for="newWord">Слово или фраза</label>
+    <div class="add-row">
+      <input class="field" id="newWord" placeholder="например, commute" autocomplete="off" autocapitalize="none" value="${esc(S.found?.word || '')}">
+      <button class="btn" data-act="findCtx">${icon('sparkle')} Найти контексты</button>
+    </div>
+    <p class="hint">Перевод, произношение и 3–4 живых предложения подберём сами. Остальные поля — по желанию.</p>
+  </section>
+  <div id="addResult">${S.found ? foundCard() : ''}</div>`;
+}
+function foundCard() {
+  const f = S.found;
+  if (f.loading) return `<section class="card"><div class="skeleton" style="width:40%;height:26px"></div><div class="skeleton" style="width:70%"></div><div class="skeleton"></div><div class="skeleton" style="width:85%"></div><div class="skeleton" style="width:60%"></div></section>`;
+  return `
+  <section class="card">
+    <div class="sheet-h">
+      <button class="speak" data-act="speak" data-v="${esc(f.word)}" aria-label="Произнести">${icon('speaker')}</button>
+      <div><h2>${esc(f.word)}</h2><div class="ipa">${f.ipa}</div></div><span class="tag">${f.level}</span>
+    </div>
+    <label class="f" style="margin-top:14px" for="trField">Перевод</label>
+    <input class="field" id="trField" value="${esc(f.tr)}">
+    <div class="ctx-label">Предложения для тренировки <span class="muted" style="font-weight:700">· выбери 2–4</span></div>
+    <div class="stack">
+      ${f.ctx.map(([en, ru], i) => `<label class="ctx-pick"><input type="checkbox" ${i < 3 ? 'checked' : ''}><div><p>${hl(en, f.word, true)}</p><p class="muted small">${esc(ru)}</p></div></label>`).join('')}
+      <label class="ctx-pick" style="flex-direction:column;gap:8px;cursor:text">
+        <span style="font-weight:900;display:flex;gap:8px;align-items:center">${icon('quote')} Где ты встретил это слово?</span>
+        <textarea class="field" rows="2" placeholder="Вставь своё предложение — свой контекст запоминается лучше всего"></textarea>
+      </label>
+    </div>
+    <details>
+      <summary>Дополнительно: уровень, тема, заметка</summary>
+      <div class="lv-row">${['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map((l) => `<button class="${l === f.level ? 'on' : ''}" data-act="lv" data-v="${l}">${l}</button>`).join('')}</div>
+      <input class="field" placeholder="Тема: работа, путешествия…" style="margin-bottom:8px"><input class="field" placeholder="Заметка для себя">
+    </details>
+    <button class="btn wide" style="margin-top:16px" data-act="saveWord">Сохранить · появится в следующем уроке</button>
+  </section>`;
+}
+function addTextTab() {
+  return `
+  <section class="card">
+    <label class="f" for="srcText">Вставь текст, который читаешь</label>
+    <textarea class="field" id="srcText" rows="6">${esc(SAMPLE_TEXT)}</textarea>
+    <p class="hint">Найдём незнакомые слова и сохраним вместе с предложением из твоего текста.</p>
+    <button class="btn" style="margin-top:12px" data-act="extract">${icon('sparkle')} Найти новые слова</button>
+  </section>
+  <div id="extractRes">${S.extracted ? extractCard() : ''}</div>`;
+}
+function extractCard() {
+  if (S.extracted === 'loading') return `<section class="card"><div class="skeleton"></div><div class="skeleton" style="width:80%"></div><div class="skeleton" style="width:60%"></div></section>`;
+  return `
+  <section class="card">
+    <h3>Нашли 4 новых слова</h3>
+    <p class="muted small" style="margin:4px 0 12px">Уже в словаре и пропущены: postpone, workload, thorough, eventually</p>
+    <div class="stack">${EXTRACT.map((e) => `<label class="ctx-pick"><input type="checkbox" checked><div>
+      <p><b>${e.word}</b> <span class="muted" style="font-weight:600">— ${e.tr}</span></p>
+      <p class="small" style="margin-top:4px">${hl(e.s, e.word)}</p>
+      <div class="meta" style="margin-top:6px"><span class="tag brand">${icon('quote')} контекст из твоего текста</span></div></div></label>`).join('')}</div>
+    <button class="btn wide" style="margin-top:14px" data-act="addExtracted">Добавить 4 слова</button>
+  </section>`;
+}
+function addDecksTab() {
+  const decks = [
+    ['Работа и офис', 'B1', 30, 'Встречи, сроки, переговоры'],
+    ['Путешествия', 'A2–B1', 25, 'Аэропорт, отель, маршрут'],
+    ['IT и стартапы', 'B2', 40, 'Релизы, продукт, метрики'],
+    ['Small talk', 'A2', 20, 'Погода, выходные, планы'],
+  ];
+  return `
+  <section class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+    ${mascot('think', 64)}
+    <div style="flex:1;min-width:180px"><h3>Подобрать под тебя</h3><p class="muted small">Lex предложит 10 слов уровня ${S.level}, которых ещё нет в словаре.</p></div>
+    <button class="btn sm" data-act="deck" data-v="AI">${icon('sparkle')} Подобрать</button>
+  </section>
+  <div class="deck-grid">${decks.map(([t, l, n, d]) => `<section class="card deck">
+    <div class="emoji">${icon('layers')}</div><h3>${t}</h3><p class="muted small">${d}</p>
+    <div style="display:flex;gap:6px"><span class="tag">${l}</span><span class="tag">${n} слов</span><span class="tag brand">${n * 3} контекстов</span></div>
+    <button class="btn sm ghost" data-act="deck" data-v="${t}">Добавить</button></section>`).join('')}</div>`;
+}
+
+function renderProgress() {
+  const week = [...WEEK_XP, S.xp];
+  const sum = week.reduce((a, b) => a + b, 0);
+  const max = Math.max(...week, S.goal) * 1.15;
+  const mastered = WORDS.filter((w) => w.strength >= 4).length;
+  const familiar = WORDS.filter((w) => w.strength === 3).length;
+  const ctxOk = WORDS.reduce((a, w) => a + w.contexts.filter((c) => c.ok).length, 0);
+  const own = WORDS.reduce((a, w) => a + w.contexts.filter((c) => c.src !== 'AI').length, 0);
+  return `
+  <div class="page-h"><h1>Прогресс</h1></div>
+  <div class="stat-grid">
+    <div class="stat"><span style="color:var(--fire)">${icon('flame', 'fill')}</span><div><b>${S.streak}</b><span>${plural(S.streak, 'день', 'дня', 'дней')} подряд</span></div></div>
+    <div class="stat"><span style="color:var(--xp)">${icon('bolt', 'fill')}</span><div><b>${sum}</b><span>XP за 7 дней</span></div></div>
+    <div class="stat"><span style="color:var(--brand)">${icon('quote')}</span><div><b>${ctxOk}</b><span>контекстов освоено</span></div></div>
+    <div class="stat"><span style="color:var(--ok)">${icon('target')}</span><div><b>87%</b><span>точность за неделю</span></div></div>
+  </div>
+  <section class="card">
+    <h3 style="margin-bottom:12px">Серия</h3>
+    ${weekDots()}
+    <p class="muted small" style="margin-top:12px;display:flex;gap:8px;align-items:center"><span style="color:#2f80ed">${icon('snow')}</span> ${S.freezes} заморозка в запасе. Рекорд — ${S.record} ${plural(S.record, 'день', 'дня', 'дней')}.</p>
+  </section>
+  <section class="card">
+    <h3>Опыт за неделю</h3>
+    <div class="chart">
+      <div class="goal-line" style="bottom:${24 + (S.goal / max) * 126}px"><span>цель ${S.goal}</span></div>
+      ${week.map((v, i) => `<div class="bar ${i === 6 ? 'today' : ''}" title="${v} XP"><i style="height:${(v / max) * 126}px"></i><span>${WEEK_LABELS[i]}</span></div>`).join('')}
+    </div>
+  </section>
+  <section class="card">
+    <h3>Уровень</h3>
+    <div class="ladder">${['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map((l, i) => `<div class="${i < 2 ? 'done' : i === 2 ? 'cur' : ''}">${l}</div>`).join('')}</div>
+    <p style="font-weight:800;margin-bottom:8px">B1: ${mastered} освоено, ${familiar} почти · из ${WORDS.length} слов раздела</p>
+    <div class="pbar"><i style="width:${((mastered + familiar * 0.5) / WORDS.length) * 100}%"></i></div>
+    <p class="muted small" style="margin-top:8px">Уровень считаем по словам, которые ты вспоминаешь в разных предложениях, а не по количеству добавленных.</p>
+  </section>
+  <section class="card">
+    <h3 style="margin-bottom:12px">Достижения</h3>
+    <div class="badges">
+      ${badge('star', 'Первый урок', 'Получено', true)}
+      ${badge('flame', '7 дней подряд', 'Получено', true)}
+      ${badge('quote', '50 контекстов', `${ctxOk} из 50`, false)}
+      ${badge('doc', 'Свои примеры', `${own} из 10 своих предложений`, false)}
+      ${badge('bulb', 'Без подсказок', 'Урок без единой подсказки', true)}
+      ${badge('trophy', 'Раздел пройден', '1 из 6', true)}
+    </div>
+  </section>`;
+}
+function badge(ic, t, d, ok) { return `<div class="badge ${ok ? '' : 'lock'}"><div class="b-ic">${icon(ic, ic === 'flame' || ic === 'star' ? 'fill' : '')}</div><b>${t}</b><span>${d}</span></div>`; }
+
+function renderProfile() {
+  return `
+  <div class="prof-h"><div class="avatar">Д</div><div><h1>${S.name}</h1><p class="muted">Учит английский с марта 2026</p></div></div>
+  <section class="card">
+    <h3 style="margin-bottom:12px">Профили в аккаунте</h3>
+    <div class="prof-chips">
+      <button class="prof-chip on"><span class="avatar sm">Д</span>Дима</button>
+      <button class="prof-chip" data-act="toast" data-v="Переключились на профиль «Аня»"><span class="avatar sm" style="background:#ffe8cc;color:#9a5b00">А</span>Аня</button>
+      <button class="prof-chip add" data-act="toast" data-v="Добавление профиля — отдельный прогресс для ребёнка или ученика">${icon('plus')} Добавить</button>
+    </div>
+  </section>
+  <section class="card">
+    <h3>Курсы</h3>
+    <div class="row-list">
+      <button>${flag('en')} Английский <span class="tag brand">B1 · текущий</span><span class="r">${icon('check')}</span></button>
+      <button data-act="toast" data-v="Курс переключён на польский">${flag('pl')} Польский <span class="tag">A2</span><span class="r">${icon('chev')}</span></button>
+    </div>
+  </section>
+  <section class="card">
+    <h3 style="margin-bottom:12px">Цель на день</h3>
+    <div class="seg">${[[20, 'Лёгкая'], [50, 'Обычная'], [100, 'Серьёзная']].map(([v, l]) => `<button class="${S.goal === v ? 'on' : ''}" data-act="goal" data-v="${v}">${l} · ${v} XP</button>`).join('')}</div>
+  </section>
+  <section class="card">
+    <div class="row-list">
+      <button data-act="reminder">${icon('bell')} Напоминание в 20:00<span class="toggle ${S.reminder ? '' : 'off'}" aria-hidden="true"></span></button>
+      <button data-act="toast" data-v="Язык интерфейса: RU / UK / PL / EN">${icon('globe')} Язык интерфейса<span class="r">Русский</span></button>
+      <button data-act="toast" data-v="Экспорт словаря в Excel">${icon('file')} Экспорт словаря в Excel<span class="r">${icon('chev')}</span></button>
+      <button data-act="toast" data-v="Почта, пароль, Google-вход">${icon('user')} Аккаунт и вход<span class="r">${icon('chev')}</span></button>
+      <button data-go="welcome" style="color:var(--bad)">${icon('logout')} Выйти</button>
+    </div>
+  </section>`;
+}
+
+function renderWelcome() {
+  const d = S.demo;
+  const chips = ['negotiate', 'postpone', 'deliver'];
+  $('#focus').innerHTML = `
+  <div class="welcome">
+    <div class="w-top"><div class="logo">${mascot('idle', 36)} Vocab<span>Coach</span></div><button class="btn sm ghost" data-go="home">Войти</button></div>
+    <section class="w-hero">
+      <div>
+        <h1>Слова, которые <em>всплывают</em> в&nbsp;разговоре</h1>
+        <p class="w-lead">Учим не списками «слово — перевод», а в живых предложениях. 5–10 минут в день, и ты вспоминаешь слово там, где оно нужно.</p>
+        <div class="w-cta">
+          <button class="btn" data-go="onboarding">Начать бесплатно</button>
+          <p class="note">Без регистрации: аккаунт создадим после первого урока</p>
+        </div>
+      </div>
+      <div class="w-demo" aria-live="polite">
+        <div class="eyebrow">Попробуй прямо сейчас</div>
+        <p class="sentence">Can we ${d === 'ok' ? '<span class="slot filled ok">postpone</span>' : '<span class="slot"></span>'} the meeting to next week?</p>
+        <p class="muted" style="font-weight:600">Можем перенести встречу на следующую неделю?</p>
+        <div class="bank">${chips.map((c) => `<button class="chip ${d === 'ok' && c === 'postpone' ? 'used' : ''}" data-act="demo" data-v="${c}" ${d === 'ok' ? 'disabled' : ''}>${c}</button>`).join('')}</div>
+        <div class="w-res ${d || 'idle'}" id="demoRes">${
+          d === 'ok' ? `${icon('check')} Точно! Так выглядит каждое упражнение: слово всегда внутри контекста.`
+          : d === 'bad' ? `${icon('x')} Не совсем. Что обычно делают со встречей, если не успевают?`
+          : 'Выбери слово, которое подходит по смыслу'}</div>
+      </div>
+    </section>
+    <section class="w-feats">
+      <div class="feat"><span class="f-ic">${icon('quote')}</span><div><b>Каждое слово — в 3+ предложениях</b><span>Слово «освоено», только когда ты вспомнил его в разных контекстах.</span></div></div>
+      <div class="feat"><span class="f-ic">${icon('refresh')}</span><div><b>Повторяем вовремя</b><span>Интервальные повторения: слово вернётся ровно тогда, когда начнёт забываться.</span></div></div>
+      <div class="feat"><span class="f-ic">${icon('chart')}</span><div><b>Прогресс видно каждый день</b><span>Цель дня, серия, сила каждого слова и уровень CEFR.</span></div></div>
+    </section>
+  </div>`;
+}
+const OB_STEPS = [
+  { key: 'lang', q: 'Какой язык учим?', opts: [['en', 'Английский', 'Работа, переезд, экзамены', 'en'], ['pl', 'Польский', 'Жизнь и работа в Польше', 'pl']] },
+  { key: 'level', q: 'Как оцениваешь свой уровень?', opts: [['A2', 'Базовый', 'Понимаю простые фразы', 'A2'], ['B1', 'Средний', 'Могу поговорить на бытовые темы', 'B1'], ['B2', 'Выше среднего', 'Свободно читаю, но не хватает слов', 'B2'], ['?', 'Не знаю', 'Проверим за 2 минуты в первом уроке', '?']] },
+  { key: 'mins', q: 'Сколько времени в день готов уделять?', opts: [['5', '5 минут', 'Лёгкий темп · 20 XP', '5'], ['10', '10 минут', 'Обычный · 50 XP', '10'], ['15', '15 минут', 'Серьёзно · 100 XP', '15']] },
+];
+function renderOnboarding() {
+  const st = S.ob.step, s = OB_STEPS[st], val = S.ob[s.key];
+  $('#focus').innerHTML = `
+  <div class="ob">
+    <div class="lhead">
+      <button class="icon-btn" data-act="obBack" aria-label="Назад">${icon('back')}</button>
+      <div class="lbar"><i style="width:${((st + (val ? 1 : 0)) / OB_STEPS.length) * 100}%"></i></div>
+    </div>
+    <div class="ob-body">
+      <div class="ob-q">${mascot('idle', 92)}<div class="bubble">${s.q}</div></div>
+      <div class="ob-opts">${s.opts.map(([v, t, sub, b]) => `<button class="ob-opt ${val === v ? 'on' : ''}" data-act="obPick" data-v="${v}">
+        ${s.key === 'lang' ? flag(b) : `<span class="lv">${b === '?' ? '?' : b}</span>`}<div>${t}<small>${sub}</small></div></button>`).join('')}</div>
+    </div>
+    <footer class="lfoot"><div class="lfoot-in"><span></span><button class="btn" data-act="obNext" ${val ? '' : 'disabled'}>${st === OB_STEPS.length - 1 ? 'Первый урок' : 'Дальше'}</button></div></footer>
+  </div>`;
+}
+
+function startLesson(from = 0) {
+  R = null;
+  L = {
+    queue: LESSON.slice(from).map((x, i) => ({ ...x, key: from + i })), total: LESSON.length - from, from,
+    done: 0, firstOk: 0, xp: 0, combo: 0, maxCombo: 0, hintsUsed: 0, t0: Date.now(), wrong: new Set(), up: new Set(),
+    state: 'answer', answer: '', picked: null, hint: 0, showTr: false, result: null, prevPct: 0,
+  };
+}
+function resetEx() { Object.assign(L, { state: 'answer', answer: '', picked: null, hint: 0, showTr: false, result: null }); }
+function cur() { return L.queue[0]; }
+function fullSentence(ex) { return ex.type === 'pick' ? ex.opts.find((o) => o.ok).s : ex.s.replace('___', ex.ans); }
+function canCheck(ex) { return ex.type === 'pick' ? L.picked !== null : ex.type === 'intro' ? true : L.answer.trim().length > 0; }
+
+function renderLesson() {
+  const ex = cur();
+  if (!ex) { finishLesson(); return; }
+  const pct = Math.round((L.done / L.total) * 100);
+  const fbClass = L.state === 'feedback' ? (L.result.ok ? 'ok' : 'bad') : '';
+  $('#focus').innerHTML = `
+  <div class="lesson">
+    <div class="lhead">
+      <button class="icon-btn" data-act="quit" aria-label="Выйти из урока">${icon('x')}</button>
+      <div class="lbar" role="progressbar" aria-label="Прогресс урока" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${L.prevPct}%"></i></div>
+      <div class="combo ${L.combo >= 2 ? 'on' : ''}" title="Правильных подряд">${icon('flame', 'fill')}${L.combo}</div>
+      <button class="icon-btn" data-act="sound" aria-label="${S.sound ? 'Выключить звук' : 'Включить звук'}">${icon(S.sound ? 'speaker' : 'volume-off')}</button>
+    </div>
+    <div class="lbody">${exBody(ex)}</div>
+    <footer class="lfoot ${fbClass}" aria-live="polite"><div class="lfoot-in">${footer(ex)}</div></footer>
+  </div>`;
+  L.prevPct = pct;
+  requestAnimationFrame(() => { const bar = $('.lesson .lbar i'); if (bar) bar.style.width = pct + '%'; });
+  const inp = $('#gap');
+  if (inp && L.state === 'answer') { inp.focus({ preventScroll: true }); inp.setSelectionRange(inp.value.length, inp.value.length); }
+  if (ex.type === 'listen' && L.state === 'answer' && !ex.played) { ex.played = true; setTimeout(() => speak(fullSentence(ex), 0.9), 250); }
+  if (L.state === 'feedback' && !L.result.ok) $('.lbody').classList.add('shake');
+}
+
+function gapInput(ex) {
+  const st = L.state === 'feedback' ? (L.result.ok ? 'ok' : 'bad') : '';
+  const [a, b] = ex.s.split('___');
+  return `<form class="sentence" onsubmit="return false">${esc(a)}<input class="gap-input ${st}" id="gap" value="${esc(L.answer)}" style="width:${Math.max(ex.ans.length, 4) + 1.5}ch" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Пропущенное слово" ${L.state !== 'answer' ? 'disabled' : ''}>${esc(b)}</form>`;
+}
+function tools(ex) {
+  const max = ex.ans.length - 1;
+  return `<div class="tools">
+    <button class="tool ${L.hint ? 'on' : ''}" data-act="hint" ${L.state !== 'answer' || L.hint >= max ? 'disabled' : ''}>${icon('bulb')} ${L.hint ? 'Ещё букву' : 'Подсказка'}</button>
+    <button class="tool ${L.showTr ? 'on' : ''}" data-act="tr">${icon('translate')} Перевод</button>
+  </div>
+  ${L.showTr ? `<p class="tr">${esc(ex.ru)}</p>` : ''}
+  ${L.hint && L.state === 'answer' ? '<p class="muted small">С подсказкой: +5 XP вместо +10. Слово вернётся чуть раньше.</p>' : ''}`;
+}
+function exBody(ex) {
+  const w = WD()[ex.w];
+  if (ex.type === 'intro') {
+    return `<div class="ex-kicker new">${icon('sparkle')} Новое слово</div>
+    <div class="intro">
+      <div class="intro-word"><button class="speak big" data-act="speak" data-v="${esc(w.word)}" aria-label="Произнести">${icon('speaker')}</button><div><h1>${w.word}</h1><div class="ipa">${w.ipa}</div></div></div>
+      <div class="intro-tr">${esc(w.tr)}</div>
+      <div class="ctx-label">Как оно звучит в жизни</div>
+      ${w.contexts.slice(0, 2).map((c) => `<div class="ctx"><button class="speak sm" data-act="speak" data-v="${esc(c.en)}" aria-label="Прослушать">${icon('speaker')}</button><div><p>${hl(c.en, c.form)}</p><p class="muted">${esc(c.ru)}</p></div></div>`).join('')}
+      <p class="muted small">Дальше встретишь его в упражнениях — сначала с вариантами, потом без подсказок.</p>
+    </div>`;
+  }
+  if (ex.type === 'bank') {
+    const st = L.state === 'feedback' ? (L.result.ok ? 'ok' : 'bad') : '';
+    const slot = L.answer ? `<button class="slot filled ${st}" data-act="slotClear" ${L.state !== 'answer' ? 'disabled' : ''}>${esc(L.answer)}</button>` : '<span class="slot"></span>';
+    const [a, b] = ex.s.split('___');
+    return `<div class="ex-kicker">Вставь пропущенное слово</div>
+      <p class="sentence">${esc(a)}${slot}${esc(b)}</p>
+      <div class="tools"><button class="tool ${L.showTr ? 'on' : ''}" data-act="tr">${icon('translate')} Перевод</button></div>
+      ${L.showTr ? `<p class="tr">${esc(ex.ru)}</p>` : ''}
+      <div class="bank">${ex.bank.map((c, i) => `<button class="chip ${L.answer === c ? 'used' : ''}" data-act="chip" data-v="${c}" ${L.state !== 'answer' ? 'disabled' : ''}><span class="k">${i + 1}</span>${c}</button>`).join('')}</div>`;
+  }
+  if (ex.type === 'type') {
+    return `<div class="ex-kicker">Впиши слово в предложение</div>
+      ${gapInput(ex)}
+      ${ex.form ? `<div class="form-chip">${icon('bulb')} Нужна форма: ${ex.form}</div>` : ''}
+      ${tools(ex)}`;
+  }
+  if (ex.type === 'listen') {
+    return `<div class="ex-kicker">Послушай и впиши пропущенное слово</div>
+      <div class="listen-row">
+        <button class="listen-btn" data-act="speak" data-v="${esc(fullSentence(ex))}" aria-label="Прослушать предложение">${icon('speaker')}</button>
+        <button class="listen-btn slow" data-act="speakSlow" data-v="${esc(fullSentence(ex))}" aria-label="Медленнее">0.7×</button>
+      </div>
+      ${gapInput(ex)}
+      ${tools(ex)}`;
+  }
+  if (ex.type === 'pick') {
+    return `<div class="ex-kicker">Где слово использовано правильно?</div>
+      <h2 class="pick-q">${w.word} <span class="muted" style="font-weight:700;font-size:18px">— ${esc(w.tr)}</span></h2>
+      <div class="opts" role="radiogroup">${ex.opts.map((o, i) => {
+        let c = L.picked === i ? 'sel' : '';
+        if (L.state === 'feedback') c = o.ok ? 'ok' : L.picked === i ? 'bad' : '';
+        return `<button class="opt ${c}" role="radio" aria-checked="${L.picked === i}" data-act="pickOpt" data-v="${i}" ${L.state !== 'answer' ? 'disabled' : ''}><span class="opt-n">${i + 1}</span><span>${hl(o.s, ex.w, true)}</span></button>`;
+      }).join('')}</div>`;
+  }
+  return '';
+}
+function footer(ex) {
+  if (L.state === 'answer') {
+    if (ex.type === 'intro') return `<span></span><button class="btn" data-act="next">Понятно</button>`;
+    return `<button class="btn ghost" data-act="skip">Не знаю</button><button class="btn" id="checkBtn" data-act="check" ${canCheck(ex) ? '' : 'disabled'}>Проверить</button>`;
+  }
+  const r = L.result;
+  const full = fullSentence(ex);
+  const ru = ex.type === 'pick' ? ex.opts.find((o) => o.ok).ru : ex.ru;
+  const target = ex.type === 'pick' ? ex.w : ex.ans;
+  const sent = `<p class="fb-sent"><span>${hl(full, target, ex.type === 'pick')}</span><button class="speak sm" data-act="speak" data-v="${esc(full)}" aria-label="Прослушать">${icon('speaker')}</button></p><p class="fb-ru">${esc(ru)}</p>`;
+  if (r.ok) {
+    const title = r.typo ? 'Почти! Небольшая опечатка' : r.hinted ? 'Верно, с подсказкой' : ['Отлично!', 'Точно!', 'Так держать!', 'Верно!'][L.done % 4];
+    return `<div class="fb"><div class="fb-ic">${icon('check')}</div><div class="fb-tx"><strong>${title}</strong>
+      ${r.typo ? `<p>Твой ответ: <s>${esc(L.answer)}</s> → правильно <b>${esc(ex.ans)}</b></p>` : ''}${sent}</div></div>
+      <div class="fb-actions"><span class="xp-gain">${icon('bolt', 'fill')} +${r.gain} XP</span>
+      <button class="btn ok" data-act="next">Дальше</button>
+      ${!r.hinted && !r.typo ? '<button class="link" data-act="easy">Слишком легко — показывать реже</button>' : ''}</div>`;
+  }
+  const yours = ex.type === 'pick' ? '' : L.answer ? `<p>Твой ответ: <s>${esc(L.answer)}</s></p>` : '';
+  const title = r.wrongForm ? 'Слово верное, форма — нет' : r.skipped ? 'Ничего страшного' : 'Правильный ответ:';
+  return `<div class="fb"><div class="fb-ic">${icon('x')}</div><div class="fb-tx"><strong>${title}</strong>
+    ${r.wrongForm ? `<p>Нужна форма <b>${esc(ex.ans)}</b> — ${ex.form}</p>` : yours}${sent}
+    <p class="fb-note">Слово вернётся в конце урока в этом же предложении</p></div></div>
+    <div class="fb-actions"><button class="btn bad" data-act="next">Понятно</button></div>`;
+}
+function grade(ex, a) {
+  const x = norm(a), y = norm(ex.ans);
+  if (x === y) return { ok: true };
+  if (ex.lemma && x === norm(ex.lemma)) return { ok: false, wrongForm: true };
+  if (y.length >= 5 && lev(x, y) === 1) return { ok: true, typo: true };
+  return { ok: false };
+}
+function check() {
+  const ex = cur();
+  if (!L || L.state !== 'answer' || !canCheck(ex)) return;
+  if (ex.type === 'intro') { next(); return; }
+  const res = ex.type === 'pick' ? { ok: ex.opts[L.picked].ok } : grade(ex, L.answer);
+  submit(ex, res);
+}
+function submit(ex, res) {
+  res.hinted = L.hint > 0;
+  L.state = 'feedback';
+  L.result = res;
+  if (res.ok) {
+    L.done++;
+    L.combo++;
+    L.maxCombo = Math.max(L.maxCombo, L.combo);
+    res.gain = (res.hinted ? 5 : res.typo ? 8 : 10) + (L.combo >= 3 ? 2 : 0);
+    L.xp += res.gain;
+    if (!L.wrong.has(ex.key)) { L.firstOk++; L.up.add(ex.w); }
+    beep(true);
+  } else {
+    L.combo = 0;
+    L.wrong.add(ex.key);
+    L.queue.push({ ...ex, played: false });
+    beep(false);
+  }
+  renderLesson();
+}
+function next() {
+  const ex = cur();
+  if (ex.type === 'intro') L.done++;
+  L.queue.shift();
+  resetEx();
+  if (!L.queue.length) finishLesson(); else renderLesson();
+}
+function finishLesson() {
+  const played = LESSON.slice(L.from);
+  const graded = Math.max(1, played.filter((x) => x.type !== 'intro').length);
+  const wd = WD();
+  const ids = [...new Set(played.map((x) => x.w))];
+  const wrongWords = new Set([...L.wrong].map((k) => LESSON[k].w));
+  const words = ids.map((id) => {
+    const w = wd[id];
+    const before = w.strength;
+    const failed = wrongWords.has(id);
+    if (!failed && L.up.has(id)) {
+      w.strength = clamp(w.strength + 1, 0, 4);
+      const c = w.contexts.find((x) => !x.ok);
+      if (c) c.ok = true;
+    }
+    if (failed) { w.weak = true; w.miss = (w.miss || 0) + 1; } else if (w.weak && L.up.has(id)) { w.weak = false; }
+    return { id, before, after: w.strength, failed };
+  });
+  const secs = Math.max(1, Math.round((Date.now() - L.t0) / 1000));
+  const goalBefore = S.xp;
+  S.xp += L.xp;
+  const streakUp = !S.streakToday;
+  if (streakUp) { S.streakToday = true; S.streak++; }
+  S.unitDone = Math.min(S.unitDone + 1, UNIT_NODES.length - 1);
+  R = { xp: L.xp, acc: Math.round((L.firstOk / graded) * 100), time: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, words, streakUp, goalMet: goalBefore < S.goal && S.xp >= S.goal, combo: L.maxCombo };
+  L = null;
+  go('summary');
+}
+function fakeResult() {
+  return { xp: 64, acc: 83, time: '3:12', streakUp: true, goalMet: true, combo: 4, words: [
+    { id: 'thorough', before: 0, after: 1 }, { id: 'reliable', before: 3, after: 4 }, { id: 'negotiate', before: 1, after: 1, failed: true },
+    { id: 'postpone', before: 2, after: 3 }, { id: 'workload', before: 2, after: 3 }] };
+}
+
+function renderSummary() {
+  const r = R;
+  const colors = ['#f2b705', '#52b788', '#2f80ed', '#ff8a00', '#d64541', '#8a47d6'];
+  const conf = Array.from({ length: 36 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${colors[i % colors.length]};animation-duration:${2.2 + Math.random() * 2}s;animation-delay:${Math.random() * 0.6}s"></i>`).join('');
+  $('#focus').innerHTML = `
+  <div class="summary">
+    <div class="confetti" aria-hidden="true">${conf}</div>
+    <div class="sum-in">
+      ${mascot('cheer', 130)}
+      <h1>Урок пройден!</h1>
+      <p class="muted" style="font-weight:700;margin-top:-8px">Раздел 2 · Работа и офис${r.combo >= 3 ? ` · ${r.combo} верных подряд` : ''}</p>
+      <div class="tiles">
+        <div class="tile xp"><div class="tile-h">Опыт</div><div class="tile-v">${icon('bolt', 'fill')}${r.xp}</div></div>
+        <div class="tile acc"><div class="tile-h">Точность</div><div class="tile-v">${icon('target')}${r.acc}%</div></div>
+        <div class="tile time"><div class="tile-h">Время</div><div class="tile-v">${icon('clock')}${r.time}</div></div>
+      </div>
+      <div class="sum-card">
+        <svg class="ic fill big-fire" aria-hidden="true"><use href="#i-flame"/></svg>
+        <div style="flex:1"><b style="font-size:20px">${S.streak} ${plural(S.streak, 'день', 'дня', 'дней')} подряд</b>${r.streakUp ? '<span class="plus">+1</span>' : ''}
+        <div class="muted small">Возвращайся завтра — Lex напомнит в 20:00</div></div>
+      </div>
+      <div class="sum-card">
+        ${ring(S.xp, S.goal, 68)}
+        <div><b style="font-size:18px">${S.xp >= S.goal ? 'Цель дня выполнена!' : `До цели ещё ${S.goal - S.xp} XP`}</b><div class="muted small">${S.xp >= S.goal ? 'Всё, что дальше, — бонус' : 'Ещё один короткий урок'}</div></div>
+      </div>
+      <div class="sum-card col">
+        <h3>Слова в этом уроке</h3>
+        ${r.words.map((w) => `<div class="wchange"><span>${w.id}</span>${strength(w.before)}<span class="muted">→</span>${strength(w.after)}
+          ${w.failed ? '<span class="tag bad">повторим завтра</span>' : w.after > w.before ? '<span class="tag ok">+1 контекст</span>' : '<span class="tag">без изменений</span>'}</div>`).join('')}
+      </div>
+      <button class="btn wide" data-go="home">Продолжить</button>
+    </div>
+  </div>`;
+}
+
+function renderProto(r) {
+  const items = [
+    ['welcome', 'Лендинг + демо'], ['onboarding', 'Онбординг'], ['home', 'Главная · путь'],
+    ['lesson-0', 'Урок · новое слово'], ['lesson-1', 'Урок · выбор в предложении'], ['lesson-2', 'Урок · ввод в предложении'],
+    ['lesson-3', 'Урок · на слух'], ['lesson-4', 'Урок · правильный контекст'], ['lesson-5', 'Урок · форма слова'],
+    ['summary', 'Итоги урока'], ['words', 'Слова'], ['add', 'Добавить'], ['progress', 'Прогресс'], ['profile', 'Профиль'],
+  ];
+  $('#proto').innerHTML = `
+    ${S.proto ? `<div class="proto-menu"><small>Экраны прототипа</small>${items.map(([h, l]) => `<a href="#${h}" class="${r === h ? 'on' : ''}" data-act="protoClose">${l}</a>`).join('')}
+      <div class="sep"></div><a href="audit.html">← К UX-аудиту</a></div>` : ''}
+    <button class="proto-btn" data-act="proto">${icon('grid')} Экраны</button>`;
+}
+
+const ACT = {
+  startLesson() { L = null; closeSheet(); go('lesson'); },
+  node(v) {
+    const i = Number(v), n = UNIT_NODES[i];
+    const st = i < S.unitDone ? 'done' : i === S.unitDone ? 'current' : 'locked';
+    if (st === 'locked') { toast(`Откроется после «${UNIT_NODES[i - 1].t}»`); return; }
+    openSheet(`<div class="sheet-h"><div><div class="eyebrow">${st === 'done' ? 'Пройдено' : 'Следующий шаг'}</div><h2>${n.t}</h2></div><button class="icon-btn" data-act="closeSheet" aria-label="Закрыть">${icon('x')}</button></div>
+      <p class="muted" style="margin:8px 0 14px;font-weight:600">${n.k === 'lesson' ? 'Слова: ' : ''}${n.d}</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag">7 заданий</span><span class="tag">~4 мин</span><span class="tag brand">+${st === 'done' ? 5 : 10} XP за задание</span></div>
+      <div class="sheet-actions"><button class="btn ${st === 'done' ? 'xp' : ''}" data-act="startLesson">${st === 'done' ? 'Повторить' : 'Начать'}</button></div>`);
+  },
+  weakGo() { S.wordsFilter = 'weak'; go('words'); },
+  unitWords() { S.wordsFilter = 'all'; go('words'); },
+  filter(v) { S.wordsFilter = v; renderMain(); },
+  openWord(v) { openSheet(wordSheet(v)); },
+  closeSheet() { closeSheet(); },
+  ownCtx() {
+    $('#ownCtx').innerHTML = `<div class="ctx-pick" style="flex-direction:column;gap:8px;cursor:text"><textarea class="field" rows="2" placeholder="Например: My boss asked for a thorough report."></textarea><button class="btn sm" data-act="saveOwn">Сохранить предложение</button></div>`;
+    $('#ownCtx textarea').focus();
+  },
+  saveOwn() { toast('Предложение добавлено — оно попадёт в следующие повторения'); closeSheet(); },
+  speak(v) { speak(v); },
+  speakSlow(v) { speak(v, 0.65); },
+  toast(v) { toast(v); },
+  addTab(v) { S.addTab = v; renderMain(); },
+  findCtx() {
+    const raw = ($('#newWord').value || '').trim().toLowerCase() || 'commute';
+    const db = AI_DB[raw] || { ipa: '/…/', tr: 'перевод подберёт AI', level: S.level, ctx: [
+      [`I came across the word "${raw}" in an article.`, 'В прототипе пример подставлен шаблоном.'],
+      [`Can you use "${raw}" in a sentence?`, 'Реальный сервис подберёт 3–4 живых примера.']] };
+    S.found = { loading: true, word: raw };
+    $('#addResult').innerHTML = foundCard();
+    setTimeout(() => { S.found = { word: raw, ...db }; if (route() === 'add') $('#addResult').innerHTML = foundCard(); }, 750);
+  },
+  lv(v) { if (S.found) S.found.level = v; document.querySelectorAll('.lv-row button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); },
+  saveWord() {
+    const f = S.found;
+    const checked = [...document.querySelectorAll('#addResult .ctx-pick input:checked')].length;
+    if (checked < 2) { toast('Выбери хотя бы 2 предложения — так слово запомнится в разных ситуациях'); return; }
+    if (!WORDS.find((w) => w.word === f.word)) {
+      WORDS.unshift({ word: f.word, ipa: f.ipa, tr: $('#trField').value, level: f.level, topic: 'Своё', strength: 0,
+        contexts: f.ctx.slice(0, Math.max(2, checked)).map(([en, ru]) => C(en, ru, f.word, 'AI', false)) });
+    }
+    S.found = null;
+    S.wordsFilter = 'all';
+    toast(`«${f.word}» добавлено · появится в следующем уроке`);
+    go('words');
+  },
+  extract() { S.extracted = 'loading'; $('#extractRes').innerHTML = extractCard(); setTimeout(() => { S.extracted = true; if (route() === 'add') $('#extractRes').innerHTML = extractCard(); }, 700); },
+  addExtracted() { S.extracted = null; toast('4 слова добавлены с предложениями из твоего текста'); renderMain(); },
+  deck(v) { toast(v === 'AI' ? 'Lex подбирает 10 слов уровня ' + S.level + '…' : `Подборка «${v}» добавлена`); },
+  goal(v) { S.goal = Number(v); renderChrome('profile'); renderMain(); toast(`Цель дня: ${v} XP`); },
+  reminder() { S.reminder = !S.reminder; renderMain(); },
+  demo(v) {
+    S.demo = v === 'postpone' ? 'ok' : 'bad';
+    beep(S.demo === 'ok');
+    renderWelcome();
+    if (S.demo === 'bad') $('.w-demo').classList.add('shake');
+  },
+  obPick(v) { S.ob[OB_STEPS[S.ob.step].key] = v; renderOnboarding(); },
+  obNext() {
+    if (S.ob.step < OB_STEPS.length - 1) { S.ob.step++; renderOnboarding(); return; }
+    S.ob.step = 0;
+    L = null;
+    go('lesson');
+  },
+  obBack() { if (S.ob.step > 0) { S.ob.step--; renderOnboarding(); } else go('welcome'); },
+  chip(v) { if (L.state !== 'answer') return; L.answer = L.answer === v ? '' : v; renderLesson(); },
+  slotClear() { if (L.state === 'answer') { L.answer = ''; renderLesson(); } },
+  pickOpt(v) { if (L.state === 'answer') { L.picked = Number(v); renderLesson(); } },
+  hint() {
+    const ex = cur();
+    if (L.state !== 'answer') return;
+    L.hint = Math.min(L.hint + 1, ex.ans.length - 1);
+    L.hintsUsed++;
+    L.answer = ex.ans.slice(0, L.hint);
+    renderLesson();
+  },
+  tr() { L.showTr = !L.showTr; renderLesson(); },
+  check() { check(); },
+  skip() { if (L.state === 'answer') submit(cur(), { ok: false, skipped: true }); },
+  next() { next(); },
+  easy() { toast('Ок, это слово будем показывать реже'); next(); },
+  sound() { S.sound = !S.sound; renderLesson(); },
+  quit() {
+    openSheet(`<div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px">${mascot('think', 96)}
+      <h2>Подожди, ты почти у цели!</h2><p class="muted" style="font-weight:600">Если выйти сейчас, прогресс этого урока не сохранится.</p>
+      <div class="sheet-actions" style="flex-direction:column;width:100%"><button class="btn" data-act="closeSheet">Продолжить урок</button><button class="link" data-go="home" style="color:var(--bad)">Выйти</button></div></div>`);
+  },
+  proto() { S.proto = !S.proto; renderProto(route()); },
+  protoClose(v, t, e) {
+    S.proto = false;
+    if (t.getAttribute('href') === '#' + route()) { e.preventDefault(); L = null; render(); }
+  },
+};
+
+document.addEventListener('click', (e) => {
+  const sheet = $('#sheet');
+  if (e.target === sheet) { closeSheet(); return; }
+  const t = e.target.closest('[data-go],[data-act]');
+  if (!t || t.disabled) return;
+  if (t.dataset.go) { e.preventDefault(); closeSheet(); go(t.dataset.go); return; }
+  const fn = ACT[t.dataset.act];
+  if (fn) fn(t.dataset.v, t, e);
+});
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'gap' && L) {
+    L.answer = e.target.value;
+    const b = $('#checkBtn');
+    if (b) b.disabled = !canCheck(cur());
+  }
+  if (e.target.id === 'wordSearch') { S.wordsQuery = e.target.value; $('#wordList').innerHTML = wordItems(); }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { if (!$('#sheet').hidden) closeSheet(); else if (S.proto) { S.proto = false; renderProto(route()); } return; }
+  if (e.key === 'Enter' && e.target.id === 'newWord') { e.preventDefault(); ACT.findCtx(); return; }
+  if (!L || route().split('-')[0] !== 'lesson' || !$('#sheet').hidden) return;
+  const ex = cur();
+  if (!ex) return;
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    if (L.state === 'feedback' || ex.type === 'intro') next(); else check();
+    return;
+  }
+  if (L.state === 'answer' && e.target.id !== 'gap' && /^[1-4]$/.test(e.key)) {
+    const i = Number(e.key) - 1;
+    if (ex.type === 'bank' && ex.bank[i]) ACT.chip(ex.bank[i]);
+    if (ex.type === 'pick' && ex.opts[i]) ACT.pickOpt(i);
+  }
+});
+window.addEventListener('hashchange', render);
+if (window.speechSynthesis) speechSynthesis.getVoices();
+if (new URLSearchParams(location.search).has('clean')) document.body.classList.add('clean');
+render();
+</script>
+</body>
+</html>

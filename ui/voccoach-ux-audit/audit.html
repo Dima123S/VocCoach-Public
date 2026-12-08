@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vocabulary Coach — UI/UX аудит</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f6f8f5; --ink: #15211a; --muted: #56635a; --line: #e1e8e2; --brand: #2d6a4f; --brand-d: #1c4a35; --brand-l: #d8f3dc; --brand-m: #52b788;
+  --crit: #d64541; --crit-bg: #fdebea; --imp: #c27a00; --imp-bg: #fff3dc; --nice: #2f80ed; --nice-bg: #eaf3ff; --ok: #2b9a5a; --ok-bg: #e2f6e9;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 500 16.5px/1.6 Nunito, system-ui, "Segoe UI", sans-serif; }
+a { color: var(--brand); font-weight: 800; }
+h1, h2, h3, h4 { line-height: 1.2; margin: 0; }
+p { margin: 0 0 10px; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .86em; background: #eef2ef; border-radius: 6px; padding: 1px 6px; }
+pre { background: #15211a; color: #d8f3dc; border-radius: 14px; padding: 16px 18px; overflow: auto; font: 14px/1.55 ui-monospace, Consolas, monospace; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.muted { color: var(--muted); }
+
+header.hero { background: var(--brand); color: #fff; padding: 44px 0 40px; }
+.hero .k { font-weight: 900; letter-spacing: 1px; text-transform: uppercase; font-size: 13px; opacity: .85; }
+.hero h1 { font-size: clamp(32px, 5vw, 48px); font-weight: 900; margin: 6px 0 12px; }
+.hero p { max-width: 760px; opacity: .92; font-size: 18px; }
+.hero .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.hero .meta span { background: rgb(255 255 255 / 14%); border: 1.5px solid rgb(255 255 255 / 25%); border-radius: 99px; padding: 4px 12px; font-size: 14px; font-weight: 700; }
+.btn { display: inline-flex; align-items: center; gap: 8px; background: #fff; color: var(--brand-d); text-decoration: none; border-radius: 14px; padding: 12px 20px; font-weight: 900; box-shadow: 0 4px 0 rgb(0 0 0 / 20%); }
+.btn.alt { background: transparent; color: #fff; border: 2px solid rgb(255 255 255 / 45%); box-shadow: none; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+
+nav.toc { position: sticky; top: 0; z-index: 5; background: rgb(246 248 245 / 94%); backdrop-filter: blur(8px); border-bottom: 2px solid var(--line); }
+nav.toc .wrap { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-top: 8px; padding-bottom: 8px; }
+nav.toc a { flex: none; text-decoration: none; color: var(--muted); padding: 6px 12px; border-radius: 10px; font-size: 15px; }
+nav.toc a:hover { background: var(--brand-l); color: var(--brand-d); }
+
+section { padding: 44px 0 8px; }
+section > .wrap > h2 { font-size: clamp(24px, 3.4vw, 32px); font-weight: 900; margin-bottom: 8px; }
+.lead { font-size: 18px; color: var(--muted); max-width: 820px; margin-bottom: 22px; }
+.card { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 20px 22px; }
+.grid { display: grid; gap: 14px; }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.g3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+
+.tldr { counter-reset: n; list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.tldr li { counter-increment: n; display: grid; grid-template-columns: 44px 1fr; gap: 14px; background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+.tldr li::before { content: counter(n); width: 44px; height: 44px; border-radius: 14px; background: var(--brand); color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 20px; }
+.tldr b { display: block; font-size: 18px; margin-bottom: 2px; }
+
+.score { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; align-items: center; padding: 10px 0; border-bottom: 2px solid var(--line); }
+.score:last-child { border-bottom: 0; }
+.score .bar { grid-column: 1 / -1; height: 10px; background: #e6ece7; border-radius: 99px; overflow: hidden; }
+.score .bar i { display: block; height: 100%; border-radius: 99px; }
+.score b { font-size: 16px; }
+.score .v { font-weight: 900; }
+.score small { grid-column: 1 / -1; color: var(--muted); font-weight: 600; font-size: 14px; }
+
+.ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 18px 0; }
+.step { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 14px; position: relative; }
+.step .n { font-size: 12px; font-weight: 900; color: var(--brand); text-transform: uppercase; letter-spacing: .6px; }
+.step b { display: block; font-size: 17px; margin: 2px 0 4px; }
+.step span { font-size: 14px; color: var(--muted); font-weight: 600; display: block; }
+.step em { display: block; font-style: normal; font-size: 13px; margin-top: 8px; background: var(--brand-l); color: var(--brand-d); border-radius: 8px; padding: 4px 8px; font-weight: 700; }
+
+.area { margin-top: 34px; }
+.area > h3 { font-size: 22px; font-weight: 900; margin-bottom: 14px; display: flex; gap: 10px; align-items: center; }
+.area > h3 .cnt { font-size: 14px; color: var(--muted); font-weight: 700; }
+.f { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 18px 20px; margin-bottom: 12px; }
+.f-h { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+.f-h h4 { font-size: 18px; font-weight: 900; flex: 1; }
+.sev { flex: none; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .5px; padding: 4px 10px; border-radius: 99px; margin-top: 2px; }
+.sev.c { background: var(--crit-bg); color: var(--crit); }
+.sev.i { background: var(--imp-bg); color: var(--imp); }
+.sev.n { background: var(--nice-bg); color: var(--nice); }
+.sev.s { background: var(--ok-bg); color: var(--ok); }
+.f dl { display: grid; grid-template-columns: 150px 1fr; gap: 6px 16px; margin: 0; }
+.f dt { font-weight: 900; color: var(--muted); font-size: 14px; text-transform: uppercase; letter-spacing: .4px; padding-top: 2px; }
+.f dd { margin: 0; }
+.f .proto { display: inline-flex; gap: 6px; align-items: center; margin-top: 8px; font-size: 15px; }
+@media (max-width: 640px) { .f dl { grid-template-columns: 1fr; } .f dt { margin-top: 6px; } }
+
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.shots.wide { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); }
+@media (max-width: 520px) { .shots.wide { grid-template-columns: 1fr; } }
+figure { margin: 0; }
+figure img { width: 100%; display: block; border-radius: 18px; border: 2px solid var(--line); background: #fff; }
+figcaption { font-size: 14px; color: var(--muted); font-weight: 700; margin-top: 8px; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+@media (max-width: 760px) { .vs { grid-template-columns: 1fr; } }
+.lbl { display: inline-block; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .6px; padding: 3px 10px; border-radius: 99px; margin-bottom: 8px; }
+.lbl.now { background: var(--crit-bg); color: var(--crit); }
+.lbl.new { background: var(--ok-bg); color: var(--ok); }
+
+.yesno { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+.yesno ul { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.yesno li { display: grid; grid-template-columns: 26px 1fr; gap: 8px; }
+.yesno li::before { font-weight: 900; font-size: 18px; line-height: 1.4; }
+.yes li::before { content: "✓"; color: var(--ok); }
+.no li::before { content: "✕"; color: var(--crit); }
+
+table { width: 100%; border-collapse: collapse; background: #fff; border: 2px solid var(--line); border-radius: 16px; overflow: hidden; }
+th, td { text-align: left; padding: 12px 14px; border-bottom: 2px solid var(--line); vertical-align: top; }
+th { background: #eef3ef; font-size: 14px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+.tbl { overflow-x: auto; }
+
+.phase { border-left: 6px solid var(--brand-m); }
+.phase h3 { font-size: 20px; margin-bottom: 4px; }
+.phase ul { margin: 10px 0 0; padding-left: 20px; }
+.phase li { margin-bottom: 6px; }
+
+.preview { display: grid; grid-template-columns: auto 1fr; gap: 30px; align-items: center; }
+.phone { width: 390px; height: 800px; border-radius: 44px; border: 12px solid #15211a; overflow: hidden; background: #fff; box-shadow: 0 30px 60px rgb(20 40 28 / 25%); }
+.phone iframe { width: 100%; height: 100%; border: 0; display: block; }
+.screens { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin-top: 14px; }
+.screens a { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; text-decoration: none; color: var(--ink); font-weight: 800; font-size: 15px; }
+.screens a:hover { border-color: var(--brand-m); background: #f4fbf6; }
+@media (max-width: 900px) { .preview { grid-template-columns: 1fr; } .phone { margin: 0 auto; width: min(390px, 100%); } }
+footer { padding: 40px 0 60px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="k">UI/UX аудит · 6 октября 2026</div>
+    <h1>Vocabulary Coach</h1>
+    <p>Аудит адаптивного веб-приложения <a href="https://voccoach.onrender.com/" style="color:#fff">voccoach.onrender.com</a>. Фокус — то, что отличает продукт: слова учатся в контексте, основная практика — вставить слово в предложение. Плюс видимый прогресс и игровая мотивация в духе Duolingo, но без перегибов.</p>
+    <div class="meta">
+      <span>Живой сайт: экран входа</span>
+      <span>Исходники клиента: <code style="background:rgb(255 255 255 / 15%);color:#fff">AntonSytnyk/VocCoach@f1312f6</code></span>
+      <span>Питч-дек, 11 слайдов</span>
+    </div>
+    <div class="cta">
+      <a class="btn" href="prototype.html#home">Открыть прототип →</a>
+      <a class="btn alt" href="prototype.html#welcome">Прототип с лендинга</a>
+    </div>
+  </div>
+</header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#tldr">Коротко</a><a href="#score">Оценка</a><a href="#context">Контекст — ядро</a><a href="#findings">Находки</a>
+  <a href="#game">Геймификация</a><a href="#before-after">Было / стало</a><a href="#metrics">Метрики</a><a href="#plan">План</a><a href="#proto">Прототип</a>
+</div></nav>
+
+<section id="tldr"><div class="wrap">
+  <h2>Коротко</h2>
+  <p class="lead">База сильная: gap fill уже стоит главным режимом, AI сам подбирает контекст, есть ошибки с разбором «ты написал / правильно», мультиязычный интерфейс. Но главное отличие продукта — контекст — пока остаётся полем в форме, а не основой интерфейса. А геймификация есть только визуально.</p>
+  <ol class="tldr">
+    <li><div><b>Контекст спрятан в одно поле.</b> У слова одно поле <code>example</code>, поэтому в gap fill слово каждый раз приходит в одном и том же предложении. Пользователь запоминает предложение, а не слово. Если в примере стоит другая форма слова («decided» вместо «decide»), упражнение не создаётся вовсе, и слово молча пропадает из основного режима.</div></li>
+    <li><div><b>«Путь» на главной — это меню, а не прогрессия.</b> Узлы ведут в разделы приложения: Словарь, Добавить, Из текста, Подбор, Ошибки, а «Сокровище» снова в Словарь. Выглядит как Duolingo, но не даёт ощущения «я прошёл урок 3 из 6».</div></li>
+    <li><div><b>Слишком много входов.</b> В мобильном доке 9 пунктов, у админа и учителя до 12, с горизонтальной прокруткой. «Выйти» стоит рядом с «Практикой». Вверху ещё 7 пунктов меню.</div></li>
+    <li><div><b>Двойная оценка ответа.</b> Система уже проверила, верно или нет, но потом просит выбрать из 4 кнопок Again / Hard / Good / Easy. Это шаг из Anki, лишний для автопроверяемого упражнения. Плюс проверка не прощает опечаток.</div></li>
+    <li><div><b>Нет «попробовать до регистрации».</b> Первый экран — форма входа без объяснения ценности. Сам продукт и есть лучший аргумент: одно упражнение с пропуском объясняет идею за 5 секунд.</div></li>
+  </ol>
+</div></section>
+
+<section id="score"><div class="wrap">
+  <h2>Оценка по направлениям</h2>
+  <p class="lead">Экспертная оценка по шкале 1–5. Залогиненные экраны оценены по исходникам React-клиента, без данных реальных пользователей.</p>
+  <div class="grid g2">
+    <div class="card">
+      <div class="score"><b>Первое впечатление и онбординг</b><span class="v">2 / 5</span><div class="bar"><i style="width:40%;background:var(--crit)"></i></div><small>Форма входа вместо ценностного предложения, 5 полей при регистрации, тур из 5 слайдов</small></div>
+      <div class="score"><b>Контекст как ядро продукта</b><span class="v">2 / 5</span><div class="bar"><i style="width:40%;background:var(--crit)"></i></div><small>Один пример на слово, личный контекст из текста уходит в заметки</small></div>
+      <div class="score"><b>Основная практика (gap fill)</b><span class="v">3 / 5</span><div class="bar"><i style="width:60%;background:var(--imp)"></i></div><small>Правильный фокус, но двойная оценка, строгая проверка, нет прогресс-бара</small></div>
+      <div class="score"><b>Навигация и структура</b><span class="v">2 / 5</span><div class="bar"><i style="width:40%;background:var(--crit)"></i></div><small>9–12 пунктов в мобильном доке, три отдельных входа для добавления слов</small></div>
+    </div>
+    <div class="card">
+      <div class="score"><b>Прогресс и мотивация</b><span class="v">2 / 5</span><div class="bar"><i style="width:40%;background:var(--crit)"></i></div><small>Много чисел, мало смысла: нет истории, итогов урока, силы слова</small></div>
+      <div class="score"><b>Добавление слов</b><span class="v">3 / 5</span><div class="bar"><i style="width:60%;background:var(--imp)"></i></div><small>Хорошо: AI-обогащение при уходе с поля. Плохо: 9 полей и уровень + тема на одном экране</small></div>
+      <div class="score"><b>Адаптивность (телефон / ноутбук)</b><span class="v">3 / 5</span><div class="bar"><i style="width:60%;background:var(--imp)"></i></div><small>Учтены safe-area и клавиатура, но на десктопе это растянутый мобильный интерфейс без боковой колонки</small></div>
+      <div class="score"><b>Доступность и локализация</b><span class="v">3 / 5</span><div class="bar"><i style="width:60%;background:var(--imp)"></i></div><small>4 языка интерфейса, но английские строки в «Ошибках» и форме слова; вторичный текст ниже AA по контрасту</small></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="context"><div class="wrap">
+  <h2>Главная рекомендация: слово = набор контекстов</h2>
+  <p class="lead">Чтобы отличие было видно с первого экрана, контекст должен стать единицей данных, прогресса и интерфейса. Сейчас единица — слово с одним примером.</p>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3 style="margin-bottom:8px">Модель данных</h3>
+      <p class="muted">У слова 2–4 предложения. Каждое помнит, откуда взялось и вспоминал ли его пользователь. SRS по-прежнему считается на слово, но на каждом повторе берётся другое предложение.</p>
+<pre>type Context = {
+  id: number; wordId: number;
+  sentence: string;       // "He postponed the call twice."
+  targetForm: string;     // "postponed" — форма в этом предложении
+  translation: string;    // перевод предложения на родной язык
+  source: "ai" | "text" | "user" | "deck";
+  recalledAt?: string;    // вспомнил без подсказки
+};</pre>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:8px">Что считать прогрессом</h3>
+      <p><b>Слово освоено</b>, когда его вспомнили без подсказки как минимум в 3 разных предложениях, а не после N нажатий «Хорошо».</p>
+      <p><b>Сила слова</b> (4 деления) видна в списке слов, в итогах урока и в карточке слова.</p>
+      <p><b>Главная метрика прогресса</b> — «контекстов освоено: 19 из 32». Она прямо отражает позиционирование и отличает продукт от карточек «слово — перевод».</p>
+      <p class="muted" style="margin:0">Свои предложения (из текста, «где встретил») — отдельное достижение: их запоминают лучше всего.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:26px;font-size:20px">Лестница сложности внутри урока</h3>
+  <p class="muted">Пользователь не выбирает тип упражнения: урок сам ведёт слово от знакомства к свободному вспоминанию. Каждая ступень остаётся внутри предложения.</p>
+  <div class="ladder">
+    <div class="step"><div class="n">Ступень 1</div><b>Знакомство</b><span>Слово + 2 предложения с переводом и озвучкой</span><em>prototype.html#lesson-0</em></div>
+    <div class="step"><div class="n">Ступень 2</div><b>Узнавание</b><span>Пропуск в предложении + банк из 4 слов (тап, без клавиатуры)</span><em>#lesson-1</em></div>
+    <div class="step"><div class="n">Ступень 3</div><b>Вспоминание</b><span>Ввод прямо в предложение, подсказка по одной букве</span><em>#lesson-2</em></div>
+    <div class="step"><div class="n">Ступень 4</div><b>На слух</b><span>Озвучено всё предложение, впиши пропуск. Есть 0.7×</span><em>#lesson-3</em></div>
+    <div class="step"><div class="n">Ступень 5</div><b>Различение</b><span>«Где слово использовано правильно?» — 3 предложения</span><em>#lesson-4</em></div>
+    <div class="step"><div class="n">Ступень 6</div><b>Перенос</b><span>Новое предложение и другая форма слова (past, plural)</span><em>#lesson-5</em></div>
+  </div>
+</div></section>
+
+<section id="findings"><div class="wrap">
+  <h2>Находки и рекомендации</h2>
+  <p class="lead">Уровни: <span class="sev c">критично</span> — мешает позиционированию или удержанию; <span class="sev i">важно</span> — заметное трение; <span class="sev n">улучшение</span> — полировка. <span class="sev s">сильная сторона</span> — сохранить.</p>
+
+  <div class="area"><h3>А. Контекст как ядро <span class="cnt">6</span></h3>
+    <div class="f"><div class="f-h"><h4>Одно предложение на слово: запоминается фраза, а не слово</h4><span class="sev c">критично</span></div><dl>
+      <dt>Сейчас</dt><dd>У <code>Word</code> одно поле <code>example</code>. <code>blankExample()</code> всегда вырезает слово из этого же предложения, поэтому на каждом повторе пользователь видит одну и ту же фразу и через 2–3 раза узнаёт её по началу.</dd>
+      <dt>Почему важно</dt><dd>Это прямо противоречит обещанию «вспоминать в разговоре»: навык переноса в новый контекст не тренируется.</dd>
+      <dt>Что сделать</dt><dd>2–4 контекста на слово (сущность <code>Context</code>, см. выше). При каждом повторе брать то предложение, которое давно не показывали. В карточке слова показывать все контексты и отмечать вспомненные.</dd></dl>
+      <a class="proto" href="prototype.html#words">Прототип: «Слова» → карточка слова →</a></div>
+
+    <div class="f"><div class="f-h"><h4>Слово с другой формой в примере молча выпадает из gap fill</h4><span class="sev c">критично</span></div><dl>
+      <dt>Сейчас</dt><dd><code>blankExample()</code> в <code>practice/exercises.ts</code> ищет точное совпадение леммы. Если AI вернул «He postponed the call», пропуск не строится, <code>buildSession()</code> отфильтровывает <code>null</code>, и в режиме «Пропуск» слово просто не появляется. Пользователь видит «нет слов для пропусков» и не понимает почему.</dd>
+      <dt>Почему важно</dt><dd>Естественные предложения почти всегда содержат формы: -ed, -s, -ing, падежи в польском. Чем «живее» контекст, тем чаще слово теряется.</dd>
+      <dt>Что сделать</dt><dd>Хранить <code>targetForm</code> для каждого предложения (AI возвращает её вместе с примером) и вырезать именно её. Принимать ответ в нужной форме, а лемму встречать мягкой подсказкой «слово верное, нужна форма past simple».</dd></dl>
+      <a class="proto" href="prototype.html#lesson-5">Прототип: упражнение «форма слова» →</a></div>
+
+    <div class="f"><div class="f-h"><h4>Предложение из текста пользователя не попадает в практику</h4><span class="sev c">критично</span></div><dl>
+      <dt>Сейчас</dt><dd>В <code>views/FromText.tsx</code> найденное в тексте предложение (<code>excerpt</code>) сохраняется в <code>notes</code> как «From text: …», и то только если AI не вернул своих заметок. В упражнения идёт AI-пример.</dd>
+      <dt>Почему важно</dt><dd>Собственный контекст — самый сильный якорь памяти: пользователь сам встретил это слово. Сейчас продукт его выбрасывает.</dd>
+      <dt>Что сделать</dt><dd>Сохранять <code>excerpt</code> как первый контекст с меткой «Из твоего текста», а AI-примеры — как дополнительные. То же для «добавить незнакомое слово из упражнения»: предложение упражнения становится его контекстом.</dd></dl>
+      <a class="proto" href="prototype.html#add">Прототип: «Добавить» → «Из текста» →</a></div>
+
+    <div class="f"><div class="f-h"><h4>Форма добавления: 9 полей, пример — одно из них</h4><span class="sev i">важно</span></div><dl>
+      <dt>Сейчас</dt><dd><code>WordForm.tsx</code>: слово, IPA, перевод, определение, пример, 6 кнопок уровня, тема, источник, заметки. AI заполняет поля при уходе с поля «слово» — это хорошо, но визуально всё весит одинаково.</dd>
+      <dt>Что сделать</dt><dd>Один шаг: вводишь слово → «Найти контексты» → карточка с переводом и 3–4 предложениями с галочками, плюс поле «Где ты встретил это слово?». Уровень, тема и заметка спрятаны в «Дополнительно». Кнопка сохранения обещает понятный результат: «появится в следующем уроке».</dd></dl>
+      <a class="proto" href="prototype.html#add">Прототип: «Добавить» → «Слово» →</a></div>
+
+    <div class="f"><div class="f-h"><h4>Нет перевода предложения и упражнений на понимание контекста</h4><span class="sev i">важно</span></div><dl>
+      <dt>Сейчас</dt><dd>В gap fill есть подсказка по буквам и «Не знаю», но нельзя посмотреть, что значит всё предложение. Нет упражнения «где слово употреблено правильно», хотя именно оно проверяет понимание, а не угадывание по буквам.</dd>
+      <dt>Что сделать</dt><dd>Кнопка «Перевод» под предложением на родном языке профиля. Новый тип упражнения «правильный контекст» (ступень 5 лестницы). После ответа всегда показывать полное предложение с выделенным словом, переводом и озвучкой: это момент закрепления.</dd></dl>
+      <a class="proto" href="prototype.html#lesson-4">Прототип: «правильный контекст» →</a></div>
+
+    <div class="f"><div class="f-h"><h4>Уже работает на идею контекста</h4><span class="sev s">сильная сторона</span></div><dl>
+      <dt>Сохранить</dt><dd>Gap fill как главный режим с hero-карточкой. Кнопка «добавить незнакомое слово» прямо из упражнения. Автообогащение при уходе с поля. Разбор ошибок «ты написал / правильно». Озвучка примеров. Это стоит развивать, а не переделывать.</dd></dl></div>
+  </div>
+
+  <div class="area"><h3>Б. Практика <span class="cnt">6</span></h3>
+    <div class="f"><div class="f-h"><h4>Двойная оценка: автопроверка, а потом ещё 4 кнопки</h4><span class="sev i">важно</span></div><dl>
+      <dt>Сейчас</dt><dd>В <code>Practice.tsx</code> после «Проверить» показываются Again / Hard / Good / Easy (с эмодзи ❌😐🙂⭐), даже если ответ уже проверен. Это лишнее решение на каждой карточке, и оценка «Хорошо» на неверный ответ рушит данные SRS.</dd>
+      <dt>Что сделать</dt><dd>Оценивать автоматически: верно без подсказки = Good, верно с подсказкой или опечаткой = Hard, неверно = Again. Одна кнопка «Дальше». Для Easy — маленькая ссылка «Слишком легко — показывать реже». Флешкарты (без автопроверки) могут оставить ручную оценку, но двумя кнопками.</dd></dl>
+      <a class="proto" href="prototype.html#lesson-1">Прототип: фидбек после ответа →</a></div>
+
+    <div class="f"><div class="f-h"><h4>Проверка не прощает опечаток</h4><span class="sev i">важно</span></div><dl>
+      <dt>Сейчас</dt><dd><code>answersMatch()</code> требует точного совпадения (допускается только артикль). «reliabel» вместо «reliable» = ошибка, слово уходит в «Ошибки».</dd>
+      <dt>Почему важно</dt><dd>На телефоне опечатки неизбежны. Засчитанная как ошибка опечатка воспринимается как несправедливость, а это главный повод бросить приложение.</dd>
+      <dt>Что сделать</dt><dd>Для слов от 5 букв принимать расстояние 1 (включая перестановку соседних букв) как «Почти! Небольшая опечатка» с показом правильного написания. XP чуть меньше, в SRS — Hard.</dd></dl>
+      <a class="proto" href="prototype.html#lesson-2">Прототип: введите «reliabel» →</a></div>
+
+    <div class="f"><div class="f-h"><h4>Нет прогресс-бара сессии, счётчик растёт при ошибке</h4><span class="sev i">важно</span></div><dl>
+      <dt>Сейчас</dt><dd>В тулбаре текст «Осталось: N». При Again карточка добавляется в конец, и N <em>увеличивается</em>: пользователь ошибся и видит, что работы стало больше.</dd>
+      <dt>Что сделать</dt><dd>Прогресс-бар вверху, который только растёт (считает верные ответы). Ошибочные слова возвращаются в конце урока в том же предложении. Счётчик «правильных подряд» с огоньком — лёгкая позитивная мотивация.</dd></dl>
+      <a class="proto" href="prototype.html#lesson-1">Прототип: верх экрана урока →</a></div>
+
+    <div class="f"><div class="f-h"><h4>На телефоне упражнение вытесняется маскотом и кнопками</h4><span class="sev i">важно</span></div><dl>
+      <dt>Сейчас</dt><dd>Над каждой карточкой — пузырь Lex с маскотом 96 px. Фидбек и 4 кнопки оценки идут ниже по потоку, приходится прокручивать (<code>scrollIntoView</code>). При открытой клавиатуре на экране 390×844 видимой остаётся примерно половина высоты.</dd>
+      <dt>Что сделать</dt><dd>Фиксированная нижняя панель: «Проверить», а после ответа — цветная панель с фидбеком и «Дальше» (паттерн Duolingo). Lex — в онбординге, итогах и пустых состояниях, а не над каждым заданием. Ввод прямо в строку предложения, а не в отдельное поле под ним.</dd></dl>
+      <a class="proto" href="prototype.html#lesson-2">Прототип: ввод в предложении →</a></div>
+
+    <div class="f"><div class="f-h"><h4>Подсказка сразу выдаёт 3 буквы</h4><span class="sev n">улучшение</span></div><dl>
+      <dt>Сейчас</dt><dd><code>wordHintPrefix()</code> показывает до 3 первых букв за раз: для 4-буквенного слова это 3 из 4.</dd>
+      <dt>Что сделать</dt><dd>Прогрессивно: «Подсказка» → 1 буква, «Ещё букву» → следующая. Ширина поля подсказывает длину слова. Подсказка честно стоит XP (+5 вместо +10), и об этом сказано рядом.</dd></dl></div>
+
+    <div class="f"><div class="f-h"><h4>Конец сессии без итогов; выбор режима перед практикой</h4><span class="sev n">улучшение</span></div><dl>
+      <dt>Сейчас</dt><dd>После последней карточки — фраза Lex и «На сейчас всё закрыто». Перед практикой экран выбора из 6 режимов.</dd>
+      <dt>Что сделать</dt><dd>Экран итогов: XP, точность, время, серия +1, цель дня и «слова, которые стали сильнее» (было → стало). Это главный момент дофамина и лучшее место показать прогресс. Отдельные режимы оставить в «Слова» → «Тренировать» для продвинутых, а основной вход — одна кнопка «Продолжить урок».</dd></dl>
+      <a class="proto" href="prototype.html#summary">Прототип: итоги урока →</a></div>
+  </div>
+
+  <div class="area"><h3>В. Прогресс и мотивация <span class="cnt">4</span></h3>
+    <div class="f"><div class="f-h"><h4>«Путь обучения» — это меню, а не путь</h4><span class="sev c">критично</span></div><dl>
+      <dt>Сейчас</dt><dd><code>LearningPath</code> на главной: 7 узлов зигзагом = Практика, Словарь, Добавить, Из текста, Подбор, Ошибки, Сокровище (→ снова Словарь). «Пройденным» узел становится по косвенным признакам (сокровище — при 25 % освоения).</dd>
+      <dt>Почему важно</dt><dd>Визуальный язык Duolingo обещает «пройди шаг → откроется следующий». Без этого он вызывает разочарование и путает навигацию.</dd>
+      <dt>Что сделать</dt><dd>Разделы = тема × уровень (у вас уже есть темы, уровни CEFR и подборки в роадмапе). Внутри: уроки по 3–5 слов → повторение → <b>мини-история</b> (все слова раздела в одном тексте, тоже про контекст) → проверка раздела. Навигация — отдельно, во вкладках.</dd></dl>
+      <a class="proto" href="prototype.html#home">Прототип: главная →</a></div>
+
+    <div class="f"><div class="f-h"><h4>Главная перегружена числами</h4><span class="sev i">важно</span></div><dl>
+      <dt>Сейчас</dt><dd>На одном экране: 4 плашки (курс, серия, к повтору, сегодня), блок фокуса с прогрессом, 6 колец CEFR с подписями «дыра», 7 узлов пути, полоса из 3 чисел. Около 20 сигналов и 3 разные главные кнопки.</dd>
+      <dt>Что сделать</dt><dd>Наверху одна карточка «Сегодня»: кольцо цели дня, одна фраза («Ещё 20 XP — это один урок») и одна кнопка. Ниже — путь раздела. Слабые слова — баннер, только когда они есть. Уровни CEFR и статистика — на вкладке «Прогресс».</dd></dl></div>
+
+    <div class="f"><div class="f-h"><h4>Прогресс без истории</h4><span class="sev i">важно</span></div><dl>
+      <dt>Сейчас</dt><dd>Есть серия, «сегодня X/Y» и «Освоение %». Нет графика по дням, календаря серии, силы отдельного слова в списке, итогов урока.</dd>
+      <dt>Что сделать</dt><dd>Вкладка «Прогресс»: серия по дням с заморозкой, XP за 7 дней с линией цели, лестница CEFR с понятной формулировкой «освоено / почти», сила словаря, несколько достижений, которые поощряют работу с контекстом.</dd></dl>
+      <a class="proto" href="prototype.html#progress">Прототип: «Прогресс» →</a></div>
+
+    <div class="f"><div class="f-h"><h4>Непонятные формулировки и хрупкая серия</h4><span class="sev n">улучшение</span></div><dl>
+      <dt>Сейчас</dt><dd>«Дыра» (меньше 3 слов на уровне), «Сокровище», «Освоение %» требуют пояснительного текста (<code>dash.progressHint</code>). Серия обнуляется после одного пропуска.</dd>
+      <dt>Что сделать</dt><dd>Говорить результатом: «Ещё 3 слова до B1», «12 слов путаются». Заморозка серии (1 в неделю, бесплатно) снимает главный триггер оттока: «потерял 30 дней — бросил».</dd></dl></div>
+  </div>
+
+  <div class="area"><h3>Г. Навигация и первое впечатление <span class="cnt">4</span></h3>
+    <div class="f"><div class="f-h"><h4>9–12 пунктов в мобильном доке с прокруткой</h4><span class="sev c">критично</span></div><dl>
+      <dt>Сейчас</dt><dd><code>MobileDock.tsx</code>: Главная, Практика, Словарь, Добавить, Из текста, Подбор, Ошибки, Профили, Настройки (+ Админ, Учитель) и Выйти — горизонтальная лента со стрелками. В шапке десктопа ещё 7 ссылок, переключатель профиля, Профили, Настройки, Выйти.</dd>
+      <dt>Что сделать</dt><dd>5 вкладок: <b>Учить</b> (путь + урок), <b>Слова</b> (список, фильтр «путаются» вместо отдельных «Ошибок»), <b>＋ Добавить</b> (Слово / Из текста / Подборки), <b>Прогресс</b>, <b>Профиль</b> (профили семьи, курс, цель, настройки, выход). Админ и учитель — ссылки внутри профиля. На десктопе — боковая колонка и правая панель со статусом дня.</dd></dl>
+      <a class="proto" href="prototype.html#home">Прототип: навигация (сравните телефон и десктоп) →</a></div>
+
+    <div class="f"><div class="f-h"><h4>Первый экран — форма входа</h4><span class="sev c">критично</span></div><dl>
+      <dt>Сейчас</dt><dd>Любой маршрут без сессии ведёт на <code>/login</code>: заголовок «Sign in», email и пароль. Ни слова о том, что это и чем отличается.</dd>
+      <dt>Что сделать</dt><dd>Лендинг с живым упражнением прямо на первом экране («Can we ___ the meeting to next week?»). Затем «Начать бесплатно» → 3 вопроса (язык, уровень, минут в день) → первый урок → и только потом создание аккаунта, чтобы «сохранить прогресс». Время до первого «Верно!» — меньше минуты.</dd></dl>
+      <a class="proto" href="prototype.html#welcome">Прототип: лендинг и онбординг →</a></div>
+
+    <div class="f"><div class="f-h"><h4>Регистрация из 5 полей</h4><span class="sev i">важно</span></div><dl>
+      <dt>Сейчас</dt><dd>Имя, email, родной язык, пароль, повтор пароля. Плюс автоматический тур из 5 слайдов после входа (<code>Walkthrough.tsx</code>).</dd>
+      <dt>Что сделать</dt><dd>Google первым. Без повтора пароля (кнопка «показать» уже есть). Родной язык — из языка браузера, с возможностью сменить в онбординге. Тур заменить первым уроком: объяснять действием.</dd></dl></div>
+
+    <div class="f"><div class="f-h"><h4>Три отдельных входа для добавления слов</h4><span class="sev i">важно</span></div><dl>
+      <dt>Сейчас</dt><dd>«Добавить», «Из текста», «Подобрать» — разные пункты меню первого уровня, хотя задача одна: пополнить словарь.</dd>
+      <dt>Что сделать</dt><dd>Одна вкладка «Добавить» с тремя сегментами. На главной и в правой панели — короткий призыв «Встретил новое слово? Добавь вместе с предложением».</dd></dl>
+      <a class="proto" href="prototype.html#add">Прототип: «Добавить» →</a></div>
+  </div>
+
+  <div class="area"><h3>Д. Качество интерфейса <span class="cnt">3</span></h3>
+    <div class="f"><div class="f-h"><h4>Английские строки в русском интерфейсе</h4><span class="sev i">важно</span></div><dl>
+      <dt>Сейчас</dt><dd>Захардкожено мимо i18n: в <code>Mistakes.tsx</code> — «Words you miss keep showing up here», «Weak words», «Mistakes this week», «You wrote … expected», «Practise», «Edit word», «Clear», «Loading mistakes…»; в <code>WordForm.tsx</code> — «Context added by AI.», «Personal notes», «Article, course, conversation…»; в <code>Register.tsx</code> — «At least 8 characters», «Repeat password».</dd>
+      <dt>Что сделать</dt><dd>Вынести в словари. Добавить в CI проверку, что в <code>views/</code> нет литералов внутри JSX.</dd></dl></div>
+
+    <div class="f"><div class="f-h"><h4>Контраст вторичного текста</h4><span class="sev n">улучшение</span></div><dl>
+      <dt>Сейчас</dt><dd><code>--muted: #6c786f</code> на фоне <code>#f5f7f4</code> ≈ 4,3:1 — ниже WCAG AA (4,5:1) для мелкого текста, а он используется в 12–14 px подсказках.</dd>
+      <dt>Что сделать</dt><dd><code>#56635a</code> ≈ 5,9:1 при том же характере палитры (так в прототипе).</dd></dl></div>
+
+    <div class="f"><div class="f-h"><h4>Эмодзи в кнопках, удаление без отмены</h4><span class="sev n">улучшение</span></div><dl>
+      <dt>Сейчас</dt><dd>«❌ Снова», «😐 Трудно» на Windows и Android выглядят по-разному, а скринридер читает «cross mark Снова». Удаление слова идёт через <code>window.confirm</code>, «Clear» в ошибках срабатывает без подтверждения.</dd>
+      <dt>Что сделать</dt><dd>Свои SVG-иконки (в прототипе — единый набор). Для деструктивных действий — тост «Удалено · Отменить» на 5 секунд вместо системного диалога.</dd></dl></div>
+  </div>
+</div></section>
+
+<section id="game"><div class="wrap">
+  <h2>Геймификация «в разумных пределах»</h2>
+  <p class="lead">Правило: игровая механика должна награждать <b>обучение</b> (вспомнил в новом контексте, вернулся завтра), а не просто время в приложении. И никогда не наказывать за ошибку: ошибка — часть обучения.</p>
+  <div class="yesno">
+    <div class="card yes"><h3>Берём</h3><ul>
+      <li><span><b>XP и цель дня</b> на выбор: 20 / 50 / 100 XP. Кольцо на главной.</span></li>
+      <li><span><b>Серия с заморозкой</b>: одна бесплатная в неделю, видна в календаре.</span></li>
+      <li><span><b>Прогресс-бар урока</b>, который не откатывается, и счётчик «правильных подряд».</span></li>
+      <li><span><b>Экран итогов</b>: XP, точность, время, сила слов «было → стало», конфетти.</span></li>
+      <li><span><b>Путь из разделов</b> с уроками, повторением, мини-историей и проверкой.</span></li>
+      <li><span><b>Достижения за контекст</b>: «50 контекстов», «10 своих предложений», «урок без подсказок».</span></li>
+      <li><span><b>Lex</b> — в онбординге, итогах и пустых состояниях, а не над каждым заданием.</span></li>
+    </ul></div>
+    <div class="card no"><h3>Не берём (по крайней мере сейчас)</h3><ul>
+      <li><span><b>Жизни / сердечки</b>: наказывают за ошибку и останавливают обучение в самый ценный момент.</span></li>
+      <li><span><b>Лиги и публичные рейтинги</b>: при малой базе пользователей пустые лиги демотивируют. Вернуться после 1–2 тыс. активных.</span></li>
+      <li><span><b>Внутренняя валюта и магазин</b>: отвлекает от сути, сложно балансировать.</span></li>
+      <li><span><b>Пуши с чувством вины</b> («Lex грустит»): работает краткосрочно, бьёт по бренду. Лучше одно нейтральное напоминание в выбранное время.</span></li>
+      <li><span><b>XP за добавление слов</b>: поощряет копить списки, а не учить. XP — только за вспоминание.</span></li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section id="before-after"><div class="wrap">
+  <h2>Было / стало</h2>
+  <p class="lead">Слева — живой сайт сейчас, справа — прототип. Все скриншоты прототипа сняты с <code>prototype.html</code>.</p>
+  <div class="vs">
+    <figure><span class="lbl now">Сейчас</span><img src="img/now-login.png" alt="Текущий первый экран: форма входа"><figcaption>Первый экран voccoach.onrender.com: форма входа без ценностного предложения</figcaption></figure>
+    <figure><span class="lbl new">Прототип</span><img src="img/d-welcome.png" alt="Лендинг с живым упражнением"><figcaption>Лендинг: ценность в заголовке и живое упражнение до регистрации</figcaption></figure>
+  </div>
+
+  <h3 style="margin:30px 0 14px;font-size:20px">Урок на телефоне</h3>
+  <div class="shots">
+    <figure><img src="img/p-intro.png" alt="Новое слово"><figcaption>1. Новое слово сразу в двух предложениях</figcaption></figure>
+    <figure><img src="img/p-bank.png" alt="Выбор слова"><figcaption>2. Пропуск + банк слов (без клавиатуры)</figcaption></figure>
+    <figure><img src="img/p-bank-ok.png" alt="Верно"><figcaption>3. Фидбек: полное предложение, перевод, +XP, одна кнопка</figcaption></figure>
+    <figure><img src="img/p-typo.png" alt="Опечатка"><figcaption>4. Опечатка засчитана как «почти»</figcaption></figure>
+    <figure><img src="img/p-form.png" alt="Форма слова"><figcaption>5. Верное слово, неверная форма — мягкое объяснение</figcaption></figure>
+    <figure><img src="img/p-summary.png" alt="Итоги"><figcaption>6. Итоги: серия +1, цель дня, сила слов</figcaption></figure>
+  </div>
+
+  <h3 style="margin:30px 0 14px;font-size:20px">Главная, слова, прогресс</h3>
+  <div class="shots">
+    <figure><img src="img/p-home.png" alt="Главная"><figcaption>Главная: одна цель, одна кнопка, путь раздела</figcaption></figure>
+    <figure><img src="img/p-words.png" alt="Слова"><figcaption>Слова: контексты освоены, сила слова, фильтр «путаются»</figcaption></figure>
+    <figure><img src="img/p-word-sheet.png" alt="Карточка слова"><figcaption>Карточка: все контексты, источник, «своё предложение»</figcaption></figure>
+    <figure><img src="img/p-progress.png" alt="Прогресс"><figcaption>Прогресс: серия, XP за неделю, CEFR</figcaption></figure>
+  </div>
+
+  <h3 style="margin:30px 0 14px;font-size:20px">Десктоп</h3>
+  <div class="shots wide">
+    <figure><img src="img/d-home.png" alt="Главная на десктопе"><figcaption>Боковая навигация + правая панель «статус дня»</figcaption></figure>
+    <figure><img src="img/d-pick.png" alt="Правильный контекст"><figcaption>«Где слово использовано правильно?» — клавиши 1–4 и Enter</figcaption></figure>
+    <figure><img src="img/d-add.png" alt="Добавление слова"><figcaption>Добавление: слово → контексты на выбор → сохранить</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="metrics"><div class="wrap">
+  <h2>Что измерять</h2>
+  <p class="lead">В питче следующий шаг — «metrics and user pilot». Ниже метрики, которые покажут, сработали ли изменения. События стоит заложить до пилота.</p>
+  <div class="tbl"><table>
+    <tr><th>Метрика</th><th>Как считать</th><th>На что влияет</th></tr>
+    <tr><td><b>Активация</b></td><td>% новых посетителей, получивших первое «Верно!» в первой сессии</td><td>Лендинг с демо, урок до регистрации</td></tr>
+    <tr><td><b>Завершение урока</b></td><td>Начатые уроки → экран итогов</td><td>Прогресс-бар, автооценка, допуск опечаток</td></tr>
+    <tr><td><b>D1 / D7 удержание</b></td><td>Вернулся и прошёл ≥1 урок через 1 и 7 дней</td><td>Цель дня, серия с заморозкой, напоминание</td></tr>
+    <tr><td><b>Контекстов на слово</b></td><td>Среднее число предложений, из них вспомненных</td><td>Модель контекстов, «своё предложение»</td></tr>
+    <tr><td><b>Доля своих контекстов</b></td><td>% контекстов с источником text / user</td><td>«Из текста», «Где встретил?»</td></tr>
+    <tr><td><b>Подсказки и «Не знаю»</b></td><td>На 100 заданий, по типу упражнения</td><td>Калибровка лестницы сложности</td></tr>
+    <tr><td><b>Цель дня</b></td><td>% активных дней, когда цель выполнена</td><td>Выбор цели в онбординге</td></tr>
+  </table></div>
+</div></section>
+
+<section id="plan"><div class="wrap">
+  <h2>План внедрения</h2>
+  <p class="lead">Порядок — от дешёвых изменений с большим эффектом к изменениям модели данных.</p>
+  <div class="grid g3">
+    <div class="card phase"><span class="lbl new">1–2 недели</span><h3>Быстрые победы</h3><ul>
+      <li>Автооценка ответа вместо 4 кнопок</li>
+      <li>Допуск опечатки (расстояние 1, от 5 букв)</li>
+      <li>Прогресс-бар урока и нижняя панель «Проверить / Дальше»</li>
+      <li>Экран итогов урока</li>
+      <li>5 вкладок вместо дока с прокруткой</li>
+      <li>Строки в i18n, контраст <code>--muted</code></li>
+    </ul></div>
+    <div class="card phase" style="border-left-color:var(--imp)"><span class="lbl" style="background:var(--imp-bg);color:var(--imp)">3–5 недель</span><h3>Контекст как ядро</h3><ul>
+      <li>Сущность <code>Context</code> + <code>targetForm</code>, миграция <code>example</code></li>
+      <li>Сохранять <code>excerpt</code> из текста как контекст</li>
+      <li>Ротация предложений при повторе</li>
+      <li>Новые упражнения: банк слов, «правильный контекст», форма слова</li>
+      <li>Новая форма добавления слова</li>
+      <li>Главная: «Сегодня» + одна кнопка</li>
+    </ul></div>
+    <div class="card phase" style="border-left-color:var(--nice)"><span class="lbl" style="background:var(--nice-bg);color:var(--nice)">6–10 недель</span><h3>Путь и рост</h3><ul>
+      <li>Разделы = тема × уровень, уроки, проверка раздела</li>
+      <li>Мини-истории из слов раздела</li>
+      <li>Лендинг с демо и урок до регистрации</li>
+      <li>Вкладка «Прогресс», заморозка серии</li>
+      <li>Напоминания (push / email) из роадмапа Q1</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section id="proto"><div class="wrap">
+  <h2>Интерактивный прототип</h2>
+  <p class="lead">Один HTML-файл без сборки: адаптивный (телефон → планшет → десктоп), с настоящей логикой урока: проверка, опечатки, форма слова, повтор ошибок в конце, XP, серия, итоги, обновление силы слов. Работают озвучка (Web Speech) и звук ответа.</p>
+  <div class="preview">
+    <div class="phone"><iframe src="prototype.html?clean#home" title="Прототип на телефоне" loading="lazy"></iframe></div>
+    <div>
+      <p><b>Как смотреть:</b> откройте <a href="prototype.html">prototype.html</a> в браузере и меняйте ширину окна. Кнопка «Экраны» в углу переключает экраны. В уроке работают клавиши 1–4 и Enter.</p>
+      <p class="muted">Попробуйте в уроке: ввести «reliabel» (опечатка), «agree» (ошибка — слово вернётся в конце), «postpone» вместо «postponed» (форма слова), нажать «Подсказка» дважды.</p>
+      <div class="screens">
+        <a href="prototype.html#welcome">Лендинг + демо</a>
+        <a href="prototype.html#onboarding">Онбординг</a>
+        <a href="prototype.html#home">Главная · путь</a>
+        <a href="prototype.html#lesson">Урок целиком</a>
+        <a href="prototype.html#lesson-2">Ввод в предложении</a>
+        <a href="prototype.html#lesson-3">На слух</a>
+        <a href="prototype.html#lesson-4">Правильный контекст</a>
+        <a href="prototype.html#lesson-5">Форма слова</a>
+        <a href="prototype.html#summary">Итоги урока</a>
+        <a href="prototype.html#words">Слова</a>
+        <a href="prototype.html#add">Добавить</a>
+        <a href="prototype.html#progress">Прогресс</a>
+        <a href="prototype.html#profile">Профиль</a>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  Источники: живой сайт <a href="https://voccoach.onrender.com/">voccoach.onrender.com</a> (экран входа), исходники клиента <code>github.com/AntonSytnyk/VocCoach</code> (ветка main, коммит f1312f6 от 5 октября 2026), питч-дек «Vocabulary Coach — from passive lists to active speech». Данные в прототипе демонстрационные; AI-ответы в «Добавить» имитируются.
+</div></footer>
+</body>
+</html>
